@@ -93,7 +93,7 @@
         <h2 id="catalogHeading" class="text-sm sm:text-base font-extrabold text-navy">All Collections</h2>
         <button id="exitWishlistBtn" type="button" onclick="toggleWishlistView()" class="hidden text-[11px] font-bold text-maroon underline">Show All</button>
       </div>
-      <span id="productCount" class="text-[11px] sm:text-xs font-semibold text-gray-500">10 items</span>
+      <span id="productCount" class="text-[11px] sm:text-xs font-semibold text-gray-500">0 items</span>
     </div>
     <div id="productGrid" class="catalog-grid"></div>
     <div id="emptyState" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300 mt-4">
@@ -180,6 +180,7 @@
       </div>
       <div class="p-4 space-y-3 bg-cream">
         <div id="modalMediaSlot" class="aspect-[4/3] rounded-2xl overflow-hidden border border-gray-200 bg-white"></div>
+        <div id="modalThumbs" class="flex gap-2"></div>
         <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-navy"></h2>
         <div class="flex items-baseline gap-2">
           <span id="modalPrice" class="text-xl font-extrabold text-maroon"></span>
@@ -204,33 +205,45 @@
     const LOCAL_DELIVERY_CHARGE = 50;
     const FREE_DELIVERY_THRESHOLD = 2000;
 
-    const PRODUCTS = [
-      { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR1001-1.webp", description: "Tailored formal shirt for daily and office wear." },
-      { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["S", "M", "L", "XL"], image: "./images/RR1002-1.webp", description: "Festive kurta with zari placket." },
-      { sku: "RR1003", name: "Slim-Fit Stretch Denim Jeans", category: "Men's", price: 1099, mrp: 1699, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR1003-1.webp", description: "Comfortable stretch denim." },
-      { sku: "RR2001", name: "Banarasi Zari Border Saree", category: "Ladies'", price: 1899, mrp: 3299, isNew: true, sizes: ["Free"], image: "./images/RR2001-1.webp", description: "Banarasi saree with blouse piece." },
-      { sku: "RR2002", name: "Embroidered Anarkali Kurti", category: "Ladies'", price: 949, mrp: 1599, isNew: true, sizes: ["S", "M", "L", "XL"], image: "./images/RR2002-1.webp", description: "Flared rayon Anarkali kurti." },
-      { sku: "RR2003", name: "Festive Salwar Suit Set", category: "Ladies'", price: 1499, mrp: 2499, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR2003-1.webp", description: "3-piece festive salwar suit." },
-      { sku: "RR3001", name: "Boys Festive Kurta Pyjama", category: "Kids'", price: 699, mrp: 1199, isNew: true, sizes: ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], image: "./images/RR3001-1.webp", description: "Soft traditional kurta set for kids." },
-      { sku: "RR3002", name: "Girls Party Wear Frock", category: "Kids'", price: 749, mrp: 1299, isNew: false, sizes: ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], image: "./images/RR3002-1.webp", description: "Party frock with cotton lining." },
-      { sku: "RR4001", name: "White School Uniform Shirt", category: "School Uniforms", price: 349, mrp: 499, isNew: false, sizes: ["28", "30", "32", "34"], image: "./images/RR4001-1.webp", description: "Easy-wash poly-cotton uniform shirt." },
-      { sku: "RR4002", name: "Navy School Uniform Trouser", category: "School Uniforms", price: 449, mrp: 650, isNew: false, sizes: ["26", "28", "30", "32"], image: "./images/RR4002-1.webp", description: "Wrinkle-free school trouser." }
+    const FALLBACK_PRODUCTS = [
+      { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: false, sizes: ["S", "M", "L", "XL"], views: ["Front", "Detail", "Fit"], images: ["./images/RR1001-1.jpg", "./images/RR1001-2.jpg", "./images/RR1001-3.jpg"], description: "100% combed cotton formal shirt with structured collar and button placket." },
+      { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Front", "Detail", "Fit"], images: ["./images/RR1002-1.jpg", "./images/RR1002-2.jpg", "./images/RR1002-3.jpg"], description: "Art silk blend festive kurta with subtle zari placket." },
+      { sku: "RR1003", name: "Slim-Fit Stretch Denim Jeans", category: "Men's", price: 1099, mrp: 1699, isNew: false, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR1003-1.jpg", "./images/RR1003-2.jpg", "./images/RR1003-3.jpg"], description: "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching." },
+      { sku: "RR1004", name: "Oversized Cotton T-Shirt", category: "Men's", price: 649, mrp: 1099, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR1004-1.jpg", "./images/RR1004-2.jpg", "./images/RR1004-3.jpg"], description: "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders." },
+      { sku: "RR1005", name: "Printed Oversized T-Shirt", category: "Men's", price: 749, mrp: 1299, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR1005-1.jpg", "./images/RR1005-2.jpg", "./images/RR1005-3.jpg"], description: "Cream heavyweight cotton oversized t-shirt with Urban Drift print." },
+      { sku: "RR1006", name: "Cargo Trousers", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["28", "30", "32", "34"], views: ["Model", "Front", "Detail"], images: ["./images/RR1006-1.jpg", "./images/RR1006-2.jpg", "./images/RR1006-3.jpg"], description: "Olive green cotton cargo trousers with button-flap side pockets." },
+      { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 3299, isNew: true, sizes: ["Free"], views: ["Model", "Front", "Detail"], images: ["./images/RR2001-1.jpg", "./images/RR2001-2.jpg", "./images/RR2001-3.jpg"], description: "Rich deep maroon Banarasi silk saree with antique gold zari border." },
+      { sku: "RR2002", name: "Embroidered Anarkali Kurti", category: "Ladies'", price: 1299, mrp: 2199, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR2002-1.jpg", "./images/RR2002-2.jpg", "./images/RR2002-3.jpg"], description: "Maroon Anarkali kurti with gold thread embroidery and dupatta." },
+      { sku: "RR2003", name: "Festive Salwar Suit Set", category: "Ladies'", price: 1599, mrp: 2699, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR2003-1.jpg", "./images/RR2003-2.jpg", "./images/RR2003-3.jpg"], description: "Maroon festive salwar suit set with pants and dupatta." },
+      { sku: "RR2004", name: "3 Pcs Kurti Set", category: "Ladies'", price: 1499, mrp: 2499, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], images: ["./images/RR2004-1.jpg", "./images/RR2004-2.jpg", "./images/RR2004-3.jpg"], description: "Teal blue 3-piece kurti set with embroidered yoke." },
+      { sku: "RR3001", name: "Boys Festive Kurta Payjama", category: "Kids'", price: 899, mrp: 1499, isNew: true, sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], views: ["Model", "Front", "Detail"], images: ["./images/RR3001-1.jpg", "./images/RR3001-2.jpg", "./images/RR3001-3.jpg"], description: "Royal blue festive kurta with cream payjama for boys." },
+      { sku: "RR3002", name: "Girls Party Wear Frock", category: "Kids'", price: 999, mrp: 1599, isNew: true, sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], views: ["Model", "Front", "Detail"], images: ["./images/RR3002-1.jpg", "./images/RR3002-2.jpg", "./images/RR3002-3.jpg"], description: "Blush pink princess party wear frock." },
+      { sku: "RR3003", name: "Kids Baba Suit", category: "Kids'", price: 699, mrp: 1199, isNew: true, sizes: ["1-2Y", "2-3Y", "4-5Y"], views: ["Model", "Front", "Detail"], images: ["./images/RR3003-1.jpg", "./images/RR3003-2.jpg", "./images/RR3003-3.jpg"], description: "Mustard yellow and cream cotton baba suit set." }
     ];
 
+    let PRODUCTS = [...FALLBACK_PRODUCTS];
     let activeCategory = "All", wishlistOnly = false, wishlist = [], cardSelectedSizes = {}, cart = [];
-    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store", modalSku = null, modalSize = null;
+    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store", modalSku = null, modalSize = null, modalImgIdx = 0;
 
-    function photoSlotHTML(product, compact = false) {
+    function getProductImages(p) {
+      if (Array.isArray(p.images) && p.images.length) return p.images;
+      if (p.image) return [p.image];
+      return [`./images/${p.sku}-1.jpg`];
+    }
+
+    function photoSlotHTML(product, compact = false, imgIdx = 0) {
+      const imgs = getProductImages(product);
+      const src = imgs[imgIdx] || imgs[0];
       return `
-        <div class="relative w-full h-full bg-gray-100 flex flex-col items-center justify-center text-center p-2">
+        <div class="relative w-full h-full bg-gray-100 flex flex-col items-center justify-center text-center">
           <img
-            src="${product.image}"
+            src="${src}"
             alt="${product.name}"
             loading="lazy"
             class="w-full h-full object-cover"
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
           />
-          <div class="hidden flex-col items-center justify-center gap-1 text-navy/70">
+          <div class="hidden flex-col items-center justify-center gap-1 text-navy/70 p-2">
             <span class="rounded bg-navy text-gold-light px-2 py-0.5 text-[10px] font-mono font-bold">${product.sku}</span>
             <span class="${compact ? "text-[9px]" : "text-xs"} font-semibold">Photo Pending</span>
           </div>
@@ -275,7 +288,7 @@
         return `
           <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
             <div class="relative aspect-[4/3.5] bg-gray-100 overflow-hidden">
-              ${photoSlotHTML(p, true)}
+              ${photoSlotHTML(p, true, 0)}
               <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
               <span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>
               <button type="button" onclick="toggleWishlist('${p.sku}', event)" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
@@ -292,17 +305,27 @@
       }).join("");
     }
 
-    function openProductModal(sku) {
+    function openProductModal(sku, imgIdx = 0) {
       const p = PRODUCTS.find(x => x.sku === sku); if (!p) return;
-      modalSku = sku; modalSize = getCardSize(p);
+      modalSku = sku;
+      if (!modalSize || !p.sizes.includes(modalSize)) modalSize = getCardSize(p);
+      modalImgIdx = imgIdx;
+      const imgs = getProductImages(p);
+      const views = p.views || ["Model", "Front", "Detail"];
       document.getElementById("modalSkuBadge").textContent = p.sku;
-      document.getElementById("modalMediaSlot").innerHTML = photoSlotHTML(p, false);
+      document.getElementById("modalMediaSlot").innerHTML = photoSlotHTML(p, false, modalImgIdx);
+      document.getElementById("modalThumbs").innerHTML = imgs.map((src, i) => `
+        <button type="button" onclick="openProductModal('${p.sku}', ${i})" class="flex items-center gap-1.5 rounded-xl border-2 p-1 text-[10px] font-bold ${i === modalImgIdx ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-navy"}">
+          <img src="${src}" alt="${views[i] || `View ${i+1}`}" class="w-10 h-10 rounded-lg object-cover" onerror="this.style.display='none'" />
+          <span class="pr-1">${views[i] || `View ${i+1}`}</span>
+        </button>
+      `).join("");
       document.getElementById("modalTitle").textContent = p.name;
       document.getElementById("modalPrice").textContent = `₹${p.price}`;
       document.getElementById("modalMrp").textContent = `₹${p.mrp}`;
       document.getElementById("modalDescription").textContent = p.description;
       document.getElementById("modalItemTotal").textContent = `₹${p.price}`;
-      document.getElementById("modalSizes").innerHTML = p.sizes.map(s => `<button type="button" onclick="modalSize='${s}';openProductModal('${p.sku}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${s===modalSize?"bg-maroon text-white border-maroon":"bg-white text-navy border-gray-200"}">${s}</button>`).join("");
+      document.getElementById("modalSizes").innerHTML = p.sizes.map(s => `<button type="button" onclick="modalSize='${s}';openProductModal('${p.sku}', ${modalImgIdx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${s===modalSize?"bg-maroon text-white border-maroon":"bg-white text-navy border-gray-200"}">${s}</button>`).join("");
       document.getElementById("productModalBackdrop").classList.remove("hidden");
     }
     function closeProductModal() { document.getElementById("productModalBackdrop").classList.add("hidden"); }
@@ -315,8 +338,9 @@
 
     function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) addItemToCart(p, getCardSize(p), 1); }
     function addItemToCart(p, size, qty) {
+      const img = getProductImages(p)[0];
       const ex = cart.find(i => i.sku === p.sku && i.size === size);
-      if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: p.image, size, qty });
+      if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: img, size, qty });
       updateCartUI(); showToast(`${p.sku} added to cart`);
     }
     function getTotals() {
@@ -340,7 +364,15 @@
       const empty = cart.length === 0;
       ["freeDeliveryProgressCard","checkoutFormSection","receiptPreviewSection","cartFooter"].forEach(id => document.getElementById(id).classList.toggle("hidden", empty));
       document.getElementById("cartEmptyState").classList.toggle("hidden", !empty);
-      document.getElementById("cartItemsContainer").innerHTML = cart.map((i, idx) => `<div class="bg-white rounded-xl p-2.5 border flex justify-between items-center text-xs"><div><b>${i.name}</b> <span class="font-mono">(${i.sku})</span> • ${i.size} × ${i.qty}</div><button type="button" onclick="cart.splice(${idx},1);updateCartUI();" class="text-red-600 font-bold">✕</button></div>`).join("");
+      document.getElementById("cartItemsContainer").innerHTML = cart.map((i, idx) => `
+        <div class="bg-white rounded-xl p-2 border flex justify-between items-center gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${i.image}" alt="${i.name}" class="w-11 h-11 rounded-lg object-cover shrink-0 bg-gray-100" onerror="this.style.display='none'" />
+            <div class="truncate"><b>${i.name}</b> <span class="font-mono">(${i.sku})</span> • ${i.size} × ${i.qty}</div>
+          </div>
+          <button type="button" onclick="cart.splice(${idx},1);updateCartUI();" class="text-red-600 font-bold shrink-0">✕</button>
+        </div>
+      `).join("");
       updateReceiptPreview();
     }
     function openCart() { document.getElementById("cartDrawerBackdrop").classList.remove("hidden"); document.getElementById("cartDrawerPanel").classList.remove("translate-x-full"); }
@@ -375,7 +407,23 @@
       setTimeout(() => { t.classList.add("hidden"); t.classList.remove("flex"); }, 2000);
     }
 
-    renderCategoryPills(); renderProducts(); updateCartUI();
+    async function loadCatalog() {
+      try {
+        const res = await fetch("./products.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          PRODUCTS = data;
+        }
+      } catch (err) {
+        console.warn("Using fallback catalog:", err);
+      }
+      renderCategoryPills();
+      renderProducts();
+      updateCartUI();
+    }
+
+    loadCatalog();
   </script>
 </body>
 </html>
