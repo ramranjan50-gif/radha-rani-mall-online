@@ -3,196 +3,379 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radha Rani Mall — Online Store</title>
+  <title>Radha Rani Mall • Family Garment Showroom, Mehandia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            maroon: { DEFAULT: '#5C0F1B', light: '#7A1625', dark: '#420A13', soft: '#FDF2F4' },
+            gold: { DEFAULT: '#D4A017', light: '#EBC24E', dark: '#A87B0F' },
+            navy: { DEFAULT: '#1B263B', dark: '#111927' },
+            cream: '#FAF7F2'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root { --bg:#f7f5f2; --card:#fff; --ink:#1d1b18; --muted:#666; --accent:#7c1d30; --ok:#166534; --out:#991b1b; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--ink); }
-    header { position:sticky; top:0; z-index:10; background:var(--accent); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-    header h1 { margin:0; font-size:18px; }
-    header small { display:block; opacity:.9; font-size:12px; }
-    .controls { display:flex; flex-wrap:wrap; gap:8px; padding:14px 18px; align-items:center; }
-    input, select, textarea { padding:9px 11px; border:1px solid #d5d0c8; border-radius:8px; background:#fff; font-size:14px; width:100%; }
-    .controls input { flex:1 1 220px; width:auto; }
-    .tabs { display:flex; flex-wrap:wrap; gap:6px; }
-    .tab { border:1px solid var(--accent); background:#fff; color:var(--accent); padding:7px 12px; border-radius:999px; cursor:pointer; font-size:13px; }
-    .tab.active { background:var(--accent); color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; padding:0 18px 28px; }
-    .card { background:var(--card); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.06); display:flex; flex-direction:column; min-width:0; }
-    .card img { width:100%; height:190px; object-fit:cover; background:#ece7df; display:block; }
-    .body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
-    .price { font-weight:700; font-size:16px; }
-    .badge { font-size:12px; font-weight:600; }
-    .in { color:var(--ok); }
-    .out { color:var(--out); }
-    button.add { margin-top:auto; background:var(--accent); color:#fff; border:0; padding:9px; border-radius:8px; cursor:pointer; font-weight:600; }
-    button.add:disabled { background:#aaa; cursor:not-allowed; }
-    .cart-btn { background:#fff; color:var(--accent); border:0; padding:9px 14px; border-radius:8px; font-weight:700; cursor:pointer; }
-    .drawer { position:fixed; right:0; top:0; bottom:0; width:min(380px,100vw); background:#fff; box-shadow:-6px 0 24px rgba(0,0,0,.18); padding:18px; display:none; flex-direction:column; gap:10px; z-index:30; overflow:auto; }
-    .drawer.open { display:flex; }
-    .row { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #eee; padding:8px 0; font-size:14px; }
-    .wa { background:#15803d; color:#fff; border:0; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; width:100%; }
-
-    @media (max-width: 600px) {
-      header { padding:12px 14px; }
-      header h1 { font-size:16px; }
-      .controls { padding:10px 12px; }
-      .controls input { flex:1 1 100%; }
-      .tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; width:100%; -webkit-overflow-scrolling:touch; }
-      .tab { flex:0 0 auto; white-space:nowrap; }
-      .grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding:0 12px 24px; }
-      .card img { height:145px; }
-      .body { padding:10px; gap:6px; }
-      .price { font-size:14px; }
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    @media (min-width: 768px) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 1024px) { .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #cartDrawerPanel { transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body>
-  <header>
-    <div>
-      <h1>Radha Rani Mall</h1>
-      <small>Family Garment Showroom • Mehandia, Bihar</small>
-    </div>
-    <button class="cart-btn" onclick="toggleCart(true)">Cart (<span id="cartCount">0</span>)</button>
-  </header>
+<body class="bg-cream text-navy font-sans antialiased pb-24">
 
-  <div class="controls">
-    <input id="search" placeholder="Search kapde / barcode..." oninput="renderProducts()" />
-    <div class="tabs" id="tabs"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xl border border-gold/70 whitespace-nowrap">
+    <span class="text-gold">✓</span>
+    <span id="toastText">Updated</span>
   </div>
 
-  <main class="grid" id="grid"></main>
+  <header class="sticky top-0 z-40 bg-maroon text-white shadow-md border-b-2 border-gold">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-gold-light to-gold-dark text-maroon-dark flex items-center justify-center font-black text-sm sm:text-base shrink-0 border border-white/40">RR</div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">Radha Rani Mall</h1>
+          <p class="text-[10px] sm:text-xs text-gold-light font-medium truncate">Family Garment Showroom &bull; Mehandia, Bihar</p>
+        </div>
+      </div>
 
-  <aside class="drawer" id="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="margin:0;">Your Order Cart</h3>
-      <button onclick="toggleCart(false)">Close</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40">
+          <span id="headerHeartIcon">♡</span>
+          <span class="hidden sm:inline">Wishlist</span>
+          <span id="headerWishlistBadge" class="bg-navy text-gold-light text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+        </button>
+        <button type="button" onclick="openCart()" class="inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-light px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold text-navy-dark shadow">
+          <span>Cart</span>
+          <span id="headerCartBadge" class="bg-maroon text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+        </button>
+      </div>
     </div>
-    <div id="cartItems"></div>
-    <div style="font-weight:700;">Total: ₹<span id="cartTotal">0</span></div>
-    <input id="custName" placeholder="Aapka naam" />
-    <input id="custPhone" placeholder="Mobile number" />
-    <select id="deliveryMode">
-      <option value="Store Pickup (Mehandia)">Store Pickup (Mehandia)</option>
-      <option value="Home Delivery">Home Delivery</option>
-    </select>
-    <select id="payMode">
-      <option value="UPI on Delivery/Pickup">UPI on Delivery/Pickup</option>
-      <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
-    </select>
-    <textarea id="custAddr" rows="2" placeholder="Address / landmark (agar delivery chahiye)"></textarea>
-    <button class="wa" onclick="orderWhatsApp()">Order on WhatsApp</button>
+  </header>
+
+  <section class="bg-gradient-to-r from-navy-dark via-navy to-maroon-dark text-white">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+      <div class="flex items-center gap-2">
+        <span class="bg-gold/20 text-gold-light border border-gold/50 rounded-full px-2 py-0.5 font-bold uppercase text-[9px] sm:text-[10px]">Free Delivery ₹2,000+</span>
+        <span class="text-gray-200 font-medium">Store Pickup (Free) &bull; Local Delivery (₹50 under ₹2,000)</span>
+      </div>
+      <span class="text-gold-light font-bold">WhatsApp: 9939946997</span>
+    </div>
+  </section>
+
+  <section class="sticky top-[57px] sm:top-[61px] z-30 bg-cream/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search by garment name or SKU (RR1001, RR2001, RR3001, RR4001)..." class="flex-1 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-navy focus:outline-none focus:ring-2 focus:ring-maroon" />
+        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-navy sm:w-56">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="new">New Arrivals</option>
+          <option value="offers">Best Offers</option>
+        </select>
+      </div>
+      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 pb-6">
+    <div class="flex items-center justify-between mb-3 px-0.5">
+      <div class="flex items-center gap-2">
+        <h2 id="catalogHeading" class="text-sm sm:text-base font-extrabold text-navy">All Collections</h2>
+        <button id="exitWishlistBtn" type="button" onclick="toggleWishlistView()" class="hidden text-[11px] font-bold text-maroon underline">Show All</button>
+      </div>
+      <span id="productCount" class="text-[11px] sm:text-xs font-semibold text-gray-500">10 items</span>
+    </div>
+    <div id="productGrid" class="catalog-grid"></div>
+    <div id="emptyState" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300 mt-4">
+      <h3 class="text-sm font-bold text-navy">No garments found</h3>
+      <button type="button" onclick="resetFilters()" class="mt-3 rounded-xl bg-maroon text-white text-xs font-bold px-4 py-2">Show All Products</button>
+    </div>
+  </main>
+
+  <div class="fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto">
+    <button type="button" onclick="openCart()" class="w-full rounded-2xl bg-navy text-white px-3.5 py-2.5 shadow-2xl border border-gold/80 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div id="floatingCartCount" class="w-8 h-8 rounded-xl bg-gold text-navy-dark font-extrabold flex items-center justify-center text-xs">0</div>
+        <div class="text-left leading-tight">
+          <div class="text-[10px] text-gray-300">Cart Subtotal</div>
+          <div id="floatingCartTotal" class="text-sm font-extrabold text-gold-light">₹0</div>
+        </div>
+      </div>
+      <span class="text-xs font-bold text-white bg-maroon px-3.5 py-1.5 rounded-xl">View Cart ›</span>
+    </button>
+  </div>
+
+  <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/55" onclick="closeCart()"></div>
+  <aside id="cartDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl translate-x-full flex flex-col">
+    <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b-2 border-gold">
+      <div>
+        <h3 class="font-bold text-base">Your Cart &amp; Order</h3>
+        <p class="text-[11px] text-gold-light">Radha Rani Mall &bull; Mehandia, Bihar</p>
+      </div>
+      <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-cream">
+      <div id="cartItemsContainer" class="space-y-2.5"></div>
+      <div id="cartEmptyState" class="text-center py-10 bg-white rounded-2xl border border-dashed border-gray-300 text-xs text-gray-500">Your cart is empty.</div>
+      <div id="freeDeliveryProgressCard" class="hidden bg-white rounded-2xl p-3 border border-gold/60 space-y-1.5">
+        <div class="flex justify-between text-[11px] font-bold">
+          <span id="freeDeliveryText">₹2,000 aur add karein aur FREE Local Delivery payein!</span>
+          <span id="freeDeliveryPct" class="text-maroon">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-gray-200 overflow-hidden">
+          <div id="freeDeliveryFill" class="h-full rounded-full bg-gradient-to-r from-maroon to-gold" style="width:0%"></div>
+        </div>
+      </div>
+      <div id="checkoutFormSection" class="hidden bg-white rounded-2xl p-3.5 border border-gray-200 space-y-2.5">
+        <input id="custName" type="text" oninput="updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm" />
+        <input id="custPhone" type="tel" oninput="updateReceiptPreview()" placeholder="Phone Number *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Store Pickup (Free)</button>
+          <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Local Delivery</button>
+        </div>
+        <div id="addressFieldWrap" class="hidden">
+          <textarea id="custAddress" rows="2" oninput="updateReceiptPreview()" placeholder="Delivery Address (Mehandia) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="payCodBtn" onclick="setPaymentMode('COD / Pay at Store')" class="rounded-xl border-2 border-navy bg-navy text-white py-2 text-[11px] font-bold">COD / Store</button>
+          <button type="button" id="payUpiBtn" onclick="setPaymentMode('UPI Scan & Pay (Prepaid)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-700 py-2 text-[11px] font-bold">UPI Scan &amp; Pay</button>
+        </div>
+      </div>
+      <div id="receiptPreviewSection" class="hidden bg-white rounded-2xl p-3.5 border-2 border-gold space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold text-navy">Order Receipt Preview</span>
+          <button type="button" onclick="copyOrderMessage(false)" class="rounded-lg bg-maroon text-white text-[11px] font-bold px-2.5 py-1">Copy</button>
+        </div>
+        <pre id="receiptText" class="text-[11px] font-mono bg-gray-50 border border-gray-200 rounded-xl p-2.5 whitespace-pre-wrap"></pre>
+      </div>
+    </div>
+    <div id="cartFooter" class="hidden p-3.5 bg-white border-t border-gray-200 space-y-2.5">
+      <div class="flex justify-between text-xs font-bold">
+        <span>Subtotal: <span id="cartSubtotalAmount">₹0</span></span>
+        <span>Delivery: <span id="cartDeliveryCharge" class="text-emerald-700">Free (₹0)</span></span>
+        <span class="text-maroon text-sm">Total: <span id="cartTotalAmount">₹0</span></span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5">Order on WhatsApp</button>
+        <button type="button" onclick="copyOrderMessage(true)" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5">Copy Message</button>
+      </div>
+    </div>
   </aside>
 
+  <div id="productModalBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProductModal()">
+    <div onclick="event.stopPropagation()" class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b-2 border-gold">
+        <span id="modalSkuBadge" class="rounded bg-navy text-gold-light px-2 py-0.5 text-[10px] font-mono font-bold">RR1001</span>
+        <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
+      </div>
+      <div class="p-4 space-y-3 bg-cream">
+        <div id="modalMediaSlot" class="aspect-[4/3] rounded-2xl overflow-hidden border border-gray-200 bg-white"></div>
+        <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-navy"></h2>
+        <div class="flex items-baseline gap-2">
+          <span id="modalPrice" class="text-xl font-extrabold text-maroon"></span>
+          <span id="modalMrp" class="text-xs text-gray-400 line-through"></span>
+        </div>
+        <p id="modalDescription" class="text-xs text-gray-600"></p>
+        <div id="modalSizes" class="flex flex-wrap gap-2"></div>
+        <div class="flex items-center justify-between pt-2">
+          <span id="modalItemTotal" class="text-base font-extrabold text-maroon">₹0</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="shareModalProduct()" class="rounded-xl bg-emerald-600 text-white text-xs font-bold px-3.5 py-2.5">Share</button>
+            <button type="button" onclick="addFromModal()" class="rounded-xl bg-navy hover:bg-maroon text-white text-xs font-bold px-4 py-2.5">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const WHATSAPP_NUMBER = "919939946997"; // Radha Rani Mall WhatsApp Business number
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
-    let products = [], activeCat = "All", cart = [];
+    const WHATSAPP_NUMBER = "919939946997";
+    const LOCAL_DELIVERY_CHARGE = 50;
+    const FREE_DELIVERY_THRESHOLD = 2000;
 
-    function makeFallbackSvg(cat, id) {
-      const palette = {
-        "Men's": ["#29435c", "#dbeafe"],
-        "Ladies'": ["#7c1d30", "#ffe4e6"],
-        "Kids'": ["#9a5b13", "#fef3c7"],
-        "School Uniforms": ["#1f4d3a", "#dcfce7"]
-      };
-      const [bg, fg] = palette[cat] || ["#334155", "#e2e8f0"];
-      const safeCat = String(cat || "Item").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      const safeId = String(id || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='450'>` +
-        `<rect width='100%' height='100%' fill='${bg}'/>` +
-        `<text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' fill='#ffffff' font-size='32' font-family='Arial'>${safeCat}</text>` +
-        `<text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' fill='${fg}' font-size='22' font-family='Arial'>${safeId}</text>` +
-        `</svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    const PRODUCTS = [
+      { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR1001-1.webp", description: "Tailored formal shirt for daily and office wear." },
+      { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["S", "M", "L", "XL"], image: "./images/RR1002-1.webp", description: "Festive kurta with zari placket." },
+      { sku: "RR1003", name: "Slim-Fit Stretch Denim Jeans", category: "Men's", price: 1099, mrp: 1699, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR1003-1.webp", description: "Comfortable stretch denim." },
+      { sku: "RR2001", name: "Banarasi Zari Border Saree", category: "Ladies'", price: 1899, mrp: 3299, isNew: true, sizes: ["Free"], image: "./images/RR2001-1.webp", description: "Banarasi saree with blouse piece." },
+      { sku: "RR2002", name: "Embroidered Anarkali Kurti", category: "Ladies'", price: 949, mrp: 1599, isNew: true, sizes: ["S", "M", "L", "XL"], image: "./images/RR2002-1.webp", description: "Flared rayon Anarkali kurti." },
+      { sku: "RR2003", name: "Festive Salwar Suit Set", category: "Ladies'", price: 1499, mrp: 2499, isNew: false, sizes: ["S", "M", "L", "XL"], image: "./images/RR2003-1.webp", description: "3-piece festive salwar suit." },
+      { sku: "RR3001", name: "Boys Festive Kurta Pyjama", category: "Kids'", price: 699, mrp: 1199, isNew: true, sizes: ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], image: "./images/RR3001-1.webp", description: "Soft traditional kurta set for kids." },
+      { sku: "RR3002", name: "Girls Party Wear Frock", category: "Kids'", price: 749, mrp: 1299, isNew: false, sizes: ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], image: "./images/RR3002-1.webp", description: "Party frock with cotton lining." },
+      { sku: "RR4001", name: "White School Uniform Shirt", category: "School Uniforms", price: 349, mrp: 499, isNew: false, sizes: ["28", "30", "32", "34"], image: "./images/RR4001-1.webp", description: "Easy-wash poly-cotton uniform shirt." },
+      { sku: "RR4002", name: "Navy School Uniform Trouser", category: "School Uniforms", price: 449, mrp: 650, isNew: false, sizes: ["26", "28", "30", "32"], image: "./images/RR4002-1.webp", description: "Wrinkle-free school trouser." }
+    ];
+
+    let activeCategory = "All", wishlistOnly = false, wishlist = [], cardSelectedSizes = {}, cart = [];
+    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store", modalSku = null, modalSize = null;
+
+    function photoSlotHTML(product, compact = false) {
+      return `
+        <div class="relative w-full h-full bg-gray-100 flex flex-col items-center justify-center text-center p-2">
+          <img
+            src="${product.image}"
+            alt="${product.name}"
+            loading="lazy"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <div class="hidden flex-col items-center justify-center gap-1 text-navy/70">
+            <span class="rounded bg-navy text-gold-light px-2 py-0.5 text-[10px] font-mono font-bold">${product.sku}</span>
+            <span class="${compact ? "text-[9px]" : "text-xs"} font-semibold">Photo Pending</span>
+          </div>
+        </div>
+      `;
     }
 
-    async function init() {
-      renderTabs();
-      try {
-        const res = await fetch("./products.json?v=" + Date.now());
-        products = await res.json();
-      } catch {
-        products = [];
-      }
+    function getDefaultSize(p) { return p.sizes.includes("M") ? "M" : p.sizes[0]; }
+    function getCardSize(p) { return cardSelectedSizes[p.sku] || getDefaultSize(p); }
+    function selectCardSize(sku, s, e) { if (e) e.stopPropagation(); cardSelectedSizes[sku] = s; renderProducts(); }
+    function isWishlisted(sku) { return wishlist.includes(sku); }
+    function toggleWishlist(sku, e) {
+      if (e) e.stopPropagation();
+      const idx = wishlist.indexOf(sku);
+      if (idx >= 0) wishlist.splice(idx, 1); else wishlist.push(sku);
+      document.getElementById("headerWishlistBadge").textContent = wishlist.length;
       renderProducts();
+      showToast(idx >= 0 ? "Removed from Wishlist" : "Saved to Wishlist");
     }
-
-    function renderTabs() {
-      const el = document.getElementById("tabs");
-      el.innerHTML = CATEGORIES.map(c =>
-        `<button class="tab ${c===activeCat?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${c}</button>`
-      ).join("");
+    function toggleWishlistView() { wishlistOnly = !wishlistOnly; document.getElementById("exitWishlistBtn").classList.toggle("hidden", !wishlistOnly); renderProducts(); }
+    function renderCategoryPills() {
+      document.getElementById("categoryPills").innerHTML = CATEGORIES.map(cat => {
+        const active = !wishlistOnly && cat === activeCategory;
+        return `<button type="button" onclick="wishlistOnly=false;activeCategory='${cat.replace(/'/g,"\\'")}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-bold border ${active ? "bg-maroon text-white border-maroon" : "bg-white text-navy border-gray-300"}">${cat}</button>`;
+      }).join("");
     }
-    function setCat(c) { activeCat = c; renderTabs(); renderProducts(); }
+    function resetFilters() { wishlistOnly = false; activeCategory = "All"; document.getElementById("searchInput").value = ""; document.getElementById("sortSelect").value = "featured"; renderCategoryPills(); renderProducts(); }
 
     function renderProducts() {
-      const q = document.getElementById("search").value.trim().toLowerCase();
-      const list = products.filter(p =>
-        (activeCat === "All" || p.category === activeCat) &&
-        (!q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q))
-      );
-      const grid = document.getElementById("grid");
-      if (!list.length) {
-        grid.innerHTML = `<p style="padding:0 18px;">Koi product nahi mila. Agar aap file:// se khol rahe hain to Cloudflare Pages ya local server par check karein.</p>`;
-        return;
-      }
-      grid.innerHTML = list.map((p, idx) => {
-        const sizes = (p.sizes || ["Free"]).map(s => `<option value="${s}">${s}</option>`).join("");
-        const inStock = Number(p.stock) > 0;
-        const imgSrc = p.image || makeFallbackSvg(p.category, p.id);
-        const safeCat = String(p.category || "").replace(/'/g, "\\'");
-        const safeId = String(p.id || "").replace(/'/g, "\\'");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      let list = PRODUCTS.filter(p => (!wishlistOnly || isWishlisted(p.sku)) && (activeCategory === "All" || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+      if (sort === "price-asc") list.sort((a,b) => a.price - b.price);
+      if (sort === "price-desc") list.sort((a,b) => b.price - a.price);
+      if (sort === "new") list.sort((a,b) => Number(b.isNew) - Number(a.isNew));
+      if (sort === "offers") list.sort((a,b) => ((b.mrp-b.price)/b.mrp) - ((a.mrp-a.price)/a.mrp));
+      document.getElementById("productCount").textContent = `${list.length} items`;
+      document.getElementById("emptyState").classList.toggle("hidden", list.length > 0);
+      document.getElementById("productGrid").innerHTML = list.map(p => {
+        const disc = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const activeSize = getCardSize(p);
         return `
-          <article class="card">
-            <img src="${imgSrc}" alt="${p.name}" onerror="this.onerror=null;this.src=makeFallbackSvg('${safeCat}','${safeId}');" />
-            <div class="body">
-              <div class="badge ${inStock?'in':'out'}">${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}</div>
-              <div><strong>${p.name}</strong> <small>(${p.id})</small></div>
-              <div class="price">₹${p.price}</div>
-              <select id="sz-${idx}" ${inStock?'':'disabled'}>${sizes}</select>
-              <button class="add" ${inStock?'':'disabled'} onclick="addToCart(${idx})">${inStock?'Add to Cart':'Out of Stock'}</button>
+          <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="relative aspect-[4/3.5] bg-gray-100 overflow-hidden">
+              ${photoSlotHTML(p, true)}
+              <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
+              <span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>
+              <button type="button" onclick="toggleWishlist('${p.sku}', event)" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
             </div>
-          </article>
-        `;
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+              <div class="space-y-1">
+                <h3 class="font-bold text-xs sm:text-sm text-navy line-clamp-2 min-h-[2.2rem]">${p.name}</h3>
+                <div class="flex items-baseline gap-1.5"><span class="text-sm sm:text-base font-extrabold text-maroon">₹${p.price}</span><span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span></div>
+                <div class="flex flex-wrap gap-1">${p.sizes.map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
+              </div>
+              <button type="button" onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg bg-navy hover:bg-maroon text-white text-[11px] font-bold py-2">+ Add</button>
+            </div>
+          </article>`;
       }).join("");
     }
 
-    function addToCart(idx) {
-      const p = products[idx];
-      const size = document.getElementById("sz-" + idx).value;
-      const found = cart.find(i => i.id === p.id && i.size === size);
-      if (found) found.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: p.price, size, qty: 1 });
-      updateCart();
-      toggleCart(true);
+    function openProductModal(sku) {
+      const p = PRODUCTS.find(x => x.sku === sku); if (!p) return;
+      modalSku = sku; modalSize = getCardSize(p);
+      document.getElementById("modalSkuBadge").textContent = p.sku;
+      document.getElementById("modalMediaSlot").innerHTML = photoSlotHTML(p, false);
+      document.getElementById("modalTitle").textContent = p.name;
+      document.getElementById("modalPrice").textContent = `₹${p.price}`;
+      document.getElementById("modalMrp").textContent = `₹${p.mrp}`;
+      document.getElementById("modalDescription").textContent = p.description;
+      document.getElementById("modalItemTotal").textContent = `₹${p.price}`;
+      document.getElementById("modalSizes").innerHTML = p.sizes.map(s => `<button type="button" onclick="modalSize='${s}';openProductModal('${p.sku}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${s===modalSize?"bg-maroon text-white border-maroon":"bg-white text-navy border-gray-200"}">${s}</button>`).join("");
+      document.getElementById("productModalBackdrop").classList.remove("hidden");
+    }
+    function closeProductModal() { document.getElementById("productModalBackdrop").classList.add("hidden"); }
+    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p) { addItemToCart(p, modalSize, 1); closeProductModal(); } }
+    function shareModalProduct() {
+      const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
+      const text = `${p.name} (${p.sku}) - ₹${p.price} | Radha Rani Mall, Mehandia`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     }
 
-    function updateCart() {
-      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartTotal").textContent = total;
-      document.getElementById("cartItems").innerHTML = cart.length
-        ? cart.map((i, k) => `<div class="row"><span>${i.name} (${i.size}) x${i.qty}</span><span>₹${i.price*i.qty} <button onclick="rmItem(${k})">x</button></span></div>`).join("")
-        : `<p>Cart khali hai.</p>`;
+    function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) addItemToCart(p, getCardSize(p), 1); }
+    function addItemToCart(p, size, qty) {
+      const ex = cart.find(i => i.sku === p.sku && i.size === size);
+      if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: p.image, size, qty });
+      updateCartUI(); showToast(`${p.sku} added to cart`);
     }
-    function rmItem(k) { cart.splice(k, 1); updateCart(); }
-    function toggleCart(open) { document.getElementById("drawer").classList.toggle("open", open); }
-
-    function orderWhatsApp() {
-      if (!cart.length) return alert("Pehle cart mein item add karein.");
-      const name = document.getElementById("custName").value.trim() || "Customer";
-      const phone = document.getElementById("custPhone").value.trim() || "-";
-      const mode = document.getElementById("deliveryMode").value;
-      const pay = document.getElementById("payMode").value;
-      const addr = document.getElementById("custAddr").value.trim() || "-";
-      const lines = cart.map(i => `- ${i.name} [${i.id}] Size:${i.size} x${i.qty} = ₹${i.price*i.qty}`).join("\n");
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const msg = `*Radha Rani Mall — New Order*\nName: ${name}\nPhone: ${phone}\nMode: ${mode}\nPayment: ${pay}\nAddress: ${addr}\n\nItems:\n${lines}\n*Total: ₹${total}*`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    function getTotals() {
+      const count = cart.reduce((s,i)=>s+i.qty,0);
+      const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      const deliveryCharge = (count > 0 && deliveryMode !== "Store Pickup" && subtotal < FREE_DELIVERY_THRESHOLD) ? LOCAL_DELIVERY_CHARGE : 0;
+      return { count, subtotal, deliveryCharge, total: subtotal + deliveryCharge };
+    }
+    function updateCartUI() {
+      const { count, subtotal, deliveryCharge, total } = getTotals();
+      document.getElementById("headerCartBadge").textContent = count;
+      document.getElementById("floatingCartCount").textContent = count;
+      document.getElementById("floatingCartTotal").textContent = `₹${subtotal}`;
+      document.getElementById("cartSubtotalAmount").textContent = `₹${subtotal}`;
+      document.getElementById("cartDeliveryCharge").textContent = deliveryCharge ? `₹${deliveryCharge}` : "Free (₹0)";
+      document.getElementById("cartTotalAmount").textContent = `₹${total}`;
+      const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+      document.getElementById("freeDeliveryFill").style.width = `${pct}%`;
+      document.getElementById("freeDeliveryPct").textContent = `${pct}%`;
+      document.getElementById("freeDeliveryText").textContent = subtotal >= FREE_DELIVERY_THRESHOLD ? "Free Local Delivery unlocked!" : `₹${FREE_DELIVERY_THRESHOLD - subtotal} aur add karein FREE Delivery ke liye!`;
+      const empty = cart.length === 0;
+      ["freeDeliveryProgressCard","checkoutFormSection","receiptPreviewSection","cartFooter"].forEach(id => document.getElementById(id).classList.toggle("hidden", empty));
+      document.getElementById("cartEmptyState").classList.toggle("hidden", !empty);
+      document.getElementById("cartItemsContainer").innerHTML = cart.map((i, idx) => `<div class="bg-white rounded-xl p-2.5 border flex justify-between items-center text-xs"><div><b>${i.name}</b> <span class="font-mono">(${i.sku})</span> • ${i.size} × ${i.qty}</div><button type="button" onclick="cart.splice(${idx},1);updateCartUI();" class="text-red-600 font-bold">✕</button></div>`).join("");
+      updateReceiptPreview();
+    }
+    function openCart() { document.getElementById("cartDrawerBackdrop").classList.remove("hidden"); document.getElementById("cartDrawerPanel").classList.remove("translate-x-full"); }
+    function closeCart() { document.getElementById("cartDrawerBackdrop").classList.add("hidden"); document.getElementById("cartDrawerPanel").classList.add("translate-x-full"); }
+    function setDeliveryMode(m) { deliveryMode = m; document.getElementById("addressFieldWrap").classList.toggle("hidden", m === "Store Pickup"); updateCartUI(); }
+    function setPaymentMode(m) { paymentMode = m; updateReceiptPreview(); }
+    function buildReceiptText() {
+      const { subtotal, deliveryCharge, total } = getTotals();
+      return [
+        "RADHA RANI MALL — ORDER RECEIPT",
+        "Mehandia, Bihar • WA: 9939946997",
+        ...cart.map((i,idx) => `${idx+1}. ${i.name} (${i.sku}) - ${i.size} x${i.qty} = ₹${i.price*i.qty}`),
+        `Subtotal: ₹${subtotal} | Delivery: ₹${deliveryCharge} | Total: ₹${total}`,
+        `Mode: ${deliveryMode} | Payment: ${paymentMode}`,
+        `Customer: ${document.getElementById("custName").value || "-"} (${document.getElementById("custPhone").value || "-"})`
+      ].join("\n");
+    }
+    function updateReceiptPreview() { if (cart.length) document.getElementById("receiptText").textContent = buildReceiptText(); }
+    function orderOnWhatsApp() {
+      if (!cart.length) return;
+      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
+    }
+    function copyOrderMessage() {
+      if (!cart.length) return;
+      navigator.clipboard?.writeText(buildReceiptText());
+      showToast("Order message copied!");
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      t.classList.remove("hidden"); t.classList.add("flex");
+      setTimeout(() => { t.classList.add("hidden"); t.classList.remove("flex"); }, 2000);
     }
 
-    init();
+    renderCategoryPills(); renderProducts(); updateCartUI();
   </script>
 </body>
 </html>
