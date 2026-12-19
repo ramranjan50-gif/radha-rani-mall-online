@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Radha Rani Mall • Family Garment Showroom, Mehandia</title>
   <meta name="theme-color" content="#5C0F1B" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,7 +24,7 @@
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 768px) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
     @media (min-width: 1024px) { .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -51,6 +51,7 @@
       background-size: 200% 100%;
       animation: shimmer 1.3s infinite linear;
     }
+    * { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body class="bg-cream text-navy font-sans antialiased pb-28">
@@ -61,28 +62,24 @@
     <span id="toastText">Updated</span>
   </div>
 
-  <!-- Sticky Header -->
+  <!-- Sticky Header (Clean & Mobile-First) -->
   <header class="sticky top-0 z-40 bg-maroon text-white shadow-md border-b-2 border-gold">
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-      <button type="button" onclick="resetFilters()" class="flex items-center gap-2.5 min-w-0 text-left active:scale-95 transition">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-gold-light to-gold-dark text-maroon-dark flex items-center justify-center font-black text-sm sm:text-base shrink-0 border border-white/40">RR</div>
+      <button type="button" onclick="resetFilters()" class="flex items-center gap-2 min-w-0 text-left active:scale-95 transition">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-gold-light to-gold-dark text-maroon-dark flex items-center justify-center font-black text-sm shrink-0 border border-white/40">RR</div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight truncate">Radha Rani Mall</h1>
-          <p class="text-[10px] sm:text-xs text-gold-light font-medium truncate">Family Garment Showroom &bull; Mehandia, Bihar</p>
+          <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight leading-tight truncate">Radha Rani Mall</h1>
+          <p class="text-[10px] sm:text-xs text-gold-light font-medium truncate">Mehandia, Bihar • Family Garments</p>
         </div>
       </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" onclick="openAppDownloadModal()" class="inline-flex items-center gap-1 rounded-full bg-emerald-600 hover:bg-emerald-500 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/60 shadow active:scale-95 transition">
-          <span>⬇</span>
-          <span>Download App</span>
-        </button>
-        <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40 active:scale-95 transition">
+        <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" aria-label="Wishlist" class="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40 active:scale-95 transition">
           <span id="headerHeartIcon">♡</span>
           <span class="hidden sm:inline">Wishlist</span>
           <span id="headerWishlistBadge" class="bg-navy text-gold-light text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
-        <button type="button" onclick="openCart()" class="inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-light px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold text-navy-dark shadow active:scale-95 transition">
+        <button type="button" onclick="openCart()" aria-label="Open Cart" class="inline-flex items-center gap-1 rounded-full bg-gold hover:bg-gold-light px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold text-navy-dark shadow active:scale-95 transition">
           <span>Cart</span>
           <span id="headerCartBadge" class="bg-maroon text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
@@ -92,80 +89,93 @@
 
   <!-- Offer Strip -->
   <section class="bg-gradient-to-r from-navy-dark via-navy to-maroon-dark text-white">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
-      <div class="flex items-center gap-2">
-        <span class="bg-gold/20 text-gold-light border border-gold/50 rounded-full px-2 py-0.5 font-bold uppercase text-[9px] sm:text-[10px]">Free Delivery ₹2,000+</span>
-        <span class="text-gray-200 font-medium">Store Pickup (Free) &bull; Local Delivery (₹50 under ₹2,000)</span>
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs">
+      <div class="flex items-center gap-1.5">
+        <span class="bg-gold/20 text-gold-light border border-gold/50 rounded-full px-2 py-0.5 font-bold uppercase text-[9px]">Free Delivery ₹2,000+</span>
+        <span class="text-gray-200 font-medium hidden sm:inline">Store Pickup (Free) &bull; Local Delivery (₹50)</span>
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="handleAppDownload()" class="text-emerald-300 hover:underline font-bold">Get Android APK</button>
-        <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WhatsApp: 9939946997</a>
+        <button type="button" onclick="openAppDownloadModal()" class="text-emerald-300 hover:underline font-bold">⬇ Get App</button>
+        <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WA: 9939946997</a>
       </div>
     </div>
   </section>
 
   <!-- Hero Banner Slider -->
-  <section class="max-w-6xl mx-auto px-3 sm:px-5 pt-3">
-    <div id="heroBanner" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-maroon-dark via-maroon to-navy text-white p-4 sm:p-5 border border-gold/60 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="space-y-1">
-        <span id="heroTag" class="inline-block rounded-full bg-gold/20 border border-gold/60 text-gold-light text-[10px] font-extrabold uppercase px-2.5 py-0.5">Festive Showroom</span>
-        <h2 id="heroTitle" class="text-base sm:text-xl font-extrabold tracking-tight">Dulari Market, 1st Floor • Family Garments</h2>
-        <p id="heroSubtitle" class="text-xs sm:text-sm text-gray-200">Banarasi Sarees, Kurtas, Jeans, Kids Wear &amp; School Uniforms (RR4001) at showroom prices.</p>
+  <section class="max-w-6xl mx-auto px-3 sm:px-5 pt-2.5">
+    <div id="heroBanner" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-maroon-dark via-maroon to-navy text-white p-3.5 sm:p-5 border border-gold/60 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="space-y-0.5 sm:space-y-1">
+        <span id="heroTag" class="inline-block rounded-full bg-gold/20 border border-gold/60 text-gold-light text-[9px] sm:text-[10px] font-extrabold uppercase px-2 py-0.5">Festive Showroom</span>
+        <h2 id="heroTitle" class="text-sm sm:text-xl font-extrabold tracking-tight leading-snug">Dulari Market, 1st Floor • Family Garments</h2>
+        <p id="heroSubtitle" class="text-[11px] sm:text-sm text-gray-200 line-clamp-2">Banarasi Sarees, Kurtas, Jeans, Kids Wear &amp; School Uniforms (RR4001) at showroom prices.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="heroCta" type="button" onclick="applyHeroFilter(0)" class="rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-extrabold text-xs px-4 py-2 shadow active:scale-95 transition">Explore Now</button>
+        <button id="heroCta" type="button" class="rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-extrabold text-[11px] sm:text-xs px-3.5 py-1.5 sm:py-2 shadow active:scale-95 transition">Explore Now</button>
         <div id="heroDots" class="flex items-center gap-1 ml-1"></div>
       </div>
     </div>
   </section>
 
-  <!-- Sticky Search, Sort & Category Pills -->
-  <section class="sticky top-[57px] sm:top-[61px] z-30 bg-cream/95 backdrop-blur-md border-b border-gray-200 shadow-sm mt-3">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search by garment name or SKU (RR1001, RR2001, RR3001, RR4001)..." class="flex-1 rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-navy focus:outline-none focus:ring-2 focus:ring-maroon" />
-        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-navy sm:w-56">
-          <option value="featured">Sort: Featured</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="new">New Arrivals</option>
-          <option value="offers">Best Offers</option>
+  <!-- Sticky Search, Sort, Category & Price Filter Pills -->
+  <section class="sticky top-[56px] sm:top-[61px] z-30 bg-cream/95 backdrop-blur-md border-b border-gray-200 shadow-sm mt-2.5">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 space-y-2">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input id="searchInput" type="search" oninput="renderProducts()" placeholder="Search garment or SKU (RR1001)..." class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-navy focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <button type="button" onclick="document.getElementById('searchInput').value='';renderProducts();" aria-label="Clear search" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-maroon text-xs font-bold">✕</button>
+        </div>
+        <select id="sortSelect" onchange="renderProducts()" aria-label="Sort products" class="rounded-xl border border-gray-300 bg-white px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-navy shrink-0">
+          <option value="featured">Sort</option>
+          <option value="price-asc">Price: Low</option>
+          <option value="price-desc">Price: High</option>
+          <option value="new">New</option>
+          <option value="offers">Offers</option>
         </select>
       </div>
-      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="categoryPills" class="flex items-center gap-1.5 shrink-0"></div>
+        <span class="h-4 w-px bg-gray-300 mx-0.5 shrink-0"></span>
+        <div id="pricePills" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
     </div>
   </section>
 
   <!-- Main Catalog -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 pb-6 space-y-8">
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-3.5 pb-6 space-y-7">
     <section>
-      <div class="flex items-center justify-between mb-3 px-0.5">
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
         <div class="flex items-center gap-2">
           <h2 id="catalogHeading" class="text-sm sm:text-base font-extrabold text-navy">All Collections</h2>
           <button id="exitWishlistBtn" type="button" onclick="toggleWishlistView()" class="hidden text-[11px] font-bold text-maroon underline">Show All</button>
         </div>
-        <span id="productCount" class="text-[11px] sm:text-xs font-semibold text-gray-500">0 items</span>
+        <span id="productCount" class="text-[11px] sm:text-xs font-semibold text-gray-500">Loading...</span>
       </div>
       <div id="productGrid" class="catalog-grid"></div>
-      <div id="emptyState" class="hidden text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300 mt-4">
+      <div id="emptyState" class="hidden text-center py-10 bg-white rounded-2xl border border-dashed border-gray-300 mt-4">
         <h3 class="text-sm font-bold text-navy">No garments found</h3>
+        <p class="text-xs text-gray-500 mt-1">Filter reset karke sabhi collections dekhein.</p>
         <button type="button" onclick="resetFilters()" class="mt-3 rounded-xl bg-maroon text-white text-xs font-bold px-4 py-2">Show All Products</button>
+      </div>
+      <div id="loadErrorState" class="hidden text-center py-10 bg-white rounded-2xl border border-red-200 mt-4 px-4">
+        <h3 class="text-sm font-bold text-maroon">products.json load nahi ho paya</h3>
+        <p class="text-xs text-gray-600 mt-1">Check karein ki <code>products.json</code> same folder me maujood hai aur valid JSON hai.</p>
+        <button type="button" onclick="loadProductsFromJson()" class="mt-3 rounded-xl bg-navy text-white text-xs font-bold px-4 py-2">Retry</button>
       </div>
     </section>
 
     <!-- Recently Viewed Strip -->
-    <section id="recentlyViewedSection" class="hidden bg-white rounded-3xl border border-gray-200 p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
+    <section id="recentlyViewedSection" class="hidden bg-white rounded-3xl border border-gray-200 p-3.5 sm:p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5">
         <h3 class="text-sm font-extrabold text-navy">Recently Viewed</h3>
         <button type="button" onclick="clearRecentlyViewed()" class="text-[11px] font-bold text-gray-500 hover:text-maroon">Clear</button>
       </div>
-      <div id="recentlyViewedGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div id="recentlyViewedGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
     </section>
   </main>
 
   <!-- Footer -->
   <footer class="max-w-6xl mx-auto px-3 sm:px-5 pb-4">
-    <div class="bg-navy text-white rounded-3xl p-5 border-t-4 border-gold space-y-3">
+    <div class="bg-navy text-white rounded-3xl p-4 sm:p-5 border-t-4 border-gold space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="space-y-1">
           <div class="text-sm sm:text-base font-extrabold text-gold-light">Radha Rani Mall, Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar</div>
@@ -179,7 +189,7 @@
     </div>
   </footer>
 
-  <!-- Floating Cart Bar -->
+  <!-- Floating Cart Bar (Position preserved) -->
   <div class="fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto">
     <button type="button" onclick="openCart()" class="w-full rounded-2xl bg-navy text-white px-3.5 py-2.5 shadow-2xl border border-gold/80 flex items-center justify-between active:scale-[0.99] transition">
       <div class="flex items-center gap-2.5">
@@ -193,7 +203,7 @@
     </button>
   </div>
 
-  <!-- Floating Live WhatsApp Chat Button -->
+  <!-- Floating Live WhatsApp Chat Button (Position preserved) -->
   <a
     href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai%20(size%2C%20stock%20ya%20school%20uniform)."
     target="_blank"
@@ -264,7 +274,7 @@
         <h3 class="font-bold text-base">Your Cart &amp; Order</h3>
         <p class="text-[11px] text-gold-light">Radha Rani Mall &bull; Mehandia, Bihar</p>
       </div>
-      <button type="button" onclick="closeCart()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
+      <button type="button" onclick="closeCart()" aria-label="Close Cart" class="w-8 h-8 rounded-full bg-white/10">✕</button>
     </div>
     <div class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-cream">
       <div id="cartItemsContainer" class="space-y-2.5"></div>
@@ -275,18 +285,18 @@
           <span id="freeDeliveryPct" class="text-maroon">0%</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-gray-200 overflow-hidden">
-          <div id="freeDeliveryFill" class="h-full rounded-full bg-gradient-to-r from-maroon to-gold" style="width:0%"></div>
+          <div id="freeDeliveryFill" class="h-full rounded-full bg-gradient-to-r from-maroon to-gold transition-all duration-300" style="width:0%"></div>
         </div>
       </div>
       <div id="checkoutFormSection" class="hidden bg-white rounded-2xl p-3.5 border border-gray-200 space-y-2.5">
-        <input id="custName" type="text" oninput="updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm" />
-        <input id="custPhone" type="tel" oninput="updateReceiptPreview()" placeholder="Phone Number *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm" />
+        <input id="custName" type="text" autocomplete="name" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+        <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Phone Number (10 digits) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Store Pickup (Free)</button>
           <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Local Delivery</button>
         </div>
         <div id="addressFieldWrap" class="hidden">
-          <textarea id="custAddress" rows="2" oninput="updateReceiptPreview()" placeholder="Delivery Address (Mehandia) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm"></textarea>
+          <textarea id="custAddress" rows="2" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Delivery Address (Mehandia / Gaon / Landmark) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="payCodBtn" onclick="setPaymentMode('COD / Pay at Store')" class="rounded-xl border-2 border-navy bg-navy text-white py-2 text-[11px] font-bold">COD / Store</button>
@@ -308,8 +318,8 @@
         <span class="text-maroon text-sm">Total: <span id="cartTotalAmount">₹0</span></span>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5">Order on WhatsApp</button>
-        <button type="button" onclick="copyOrderMessage(true)" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5">Copy Message</button>
+        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Order on WhatsApp</button>
+        <button type="button" onclick="copyOrderMessage(true)" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Copy Message</button>
       </div>
     </div>
   </aside>
@@ -333,15 +343,15 @@
       </div>
     </div>
 
-    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-28 space-y-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 pb-28 space-y-6 sm:space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
         <div class="lg:col-span-7 space-y-2.5">
           <div class="relative rounded-3xl overflow-hidden border border-gray-200 bg-white shadow-sm">
-            <div id="modalGalleryTrack" class="gallery-track no-scrollbar aspect-[3/4] max-h-[64vh] w-full"></div>
+            <div id="modalGalleryTrack" class="gallery-track no-scrollbar aspect-[3/4] max-h-[62vh] w-full bg-white"></div>
             <button type="button" onclick="slideProductPhoto(-1)" aria-label="Previous photo" class="hidden sm:flex items-center justify-center absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy/80 hover:bg-maroon text-white font-bold shadow-lg">‹</button>
             <button type="button" onclick="slideProductPhoto(1)" aria-label="Next photo" class="hidden sm:flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy/80 hover:bg-maroon text-white font-bold shadow-lg">›</button>
             <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy/75 backdrop-blur-sm px-2.5 py-1 rounded-full">
-              <span id="modalSlideCounter" class="text-[10px] font-bold text-gold-light mr-1">1 / 3</span>
+              <span id="modalSlideCounter" class="text-[10px] font-bold text-gold-light mr-1">1 / 1</span>
               <div id="modalDots" class="flex items-center gap-1"></div>
             </div>
           </div>
@@ -404,9 +414,9 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold text-navy">Related Products</h3>
-            <p class="text-xs text-gray-500">More garments from Radha Rani Mall • Scroll &amp; tap to open</p>
+            <p class="text-xs text-gray-500">More garments from Radha Rani Mall</p>
           </div>
-          <button type="button" onclick="closeProductModal(true)" class="rounded-xl border border-gray-300 px-3 py-1.5 text-xs font-bold text-navy hover:bg-cream">Back to Collections</button>
+          <button type="button" onclick="closeProductModal(true)" class="rounded-xl border border-gray-300 px-3 py-1.5 text-xs font-bold text-navy hover:bg-cream">All</button>
         </div>
         <div id="relatedProductsGrid" class="catalog-grid"></div>
       </section>
@@ -429,6 +439,12 @@
 
   <script>
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
+    const PRICE_FILTERS = [
+      { id: "all", label: "All Price", check: () => true },
+      { id: "under999", label: "Under ₹999", check: (p) => p.price < 1000 },
+      { id: "1000to1999", label: "₹1,000–₹1,999", check: (p) => p.price >= 1000 && p.price <= 1999 },
+      { id: "2000plus", label: "₹2,000+", check: (p) => p.price >= 2000 }
+    ];
     const WHATSAPP_NUMBER = "919939946997";
     const APP_APK_URL = "https://github.com/ramranjan50-gif/radha-rani-mall-online/releases/download/v1.0.0/Radha.Rani.Mall.apk";
     const LOCAL_DELIVERY_CHARGE = 50;
@@ -436,6 +452,7 @@
     const STORAGE_KEY_CART = "rrm_cart_v1";
     const STORAGE_KEY_WISHLIST = "rrm_wishlist_v1";
     const STORAGE_KEY_RECENT = "rrm_recent_v1";
+    const STORAGE_KEY_CUSTOMER = "rrm_customer_v1";
 
     const HERO_SLIDES = [
       { tag: "Festive Showroom", title: "Dulari Market, 1st Floor • Family Garments", subtitle: "Banarasi Sarees, Kurtas, Jeans, Kids Wear & School Uniforms (RR4001) at showroom prices.", category: "All", cta: "Explore All" },
@@ -443,47 +460,86 @@
       { tag: "School & Kids", title: "School Uniforms (RR4001) & Kids Festive Sets", subtitle: "Free local delivery on orders ₹2,000+ or free Store Pickup.", category: "School Uniforms", cta: "View Uniforms" }
     ];
 
-    const PRODUCTS = [
-      { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: false, sizes: ["S", "M", "L", "XL"], views: ["Front", "Detail", "Fit"], accent: "#1D4ED8", description: "100% combed cotton formal shirt with structured collar and button placket." },
-      { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Front", "Detail", "Fit"], accent: "#7F1D1D", description: "Art silk blend festive kurta with subtle zari placket for weddings & festivals." },
-      { sku: "RR1003", name: "Slim-Fit Stretch Denim Jeans", category: "Men's", price: 1099, mrp: 1699, isNew: false, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#1E3A8A", description: "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching." },
-      { sku: "RR1004", name: "Oversized Cotton T-Shirt", category: "Men's", price: 649, mrp: 1099, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#374151", description: "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders." },
-      { sku: "RR1005", name: "Printed Oversized T-Shirt", category: "Men's", price: 749, mrp: 1299, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#92400E", description: "Cream heavyweight cotton oversized t-shirt with Urban Drift print." },
-      { sku: "RR1006", name: "Cargo Trousers", category: "Men's", price: 1199, mrp: 1899, isNew: true, sizes: ["28", "30", "32", "34"], views: ["Model", "Front", "Detail"], accent: "#3F6212", description: "Olive green cotton cargo trousers with button-flap side pockets." },
-      { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 3299, isNew: true, sizes: ["Free"], views: ["Model", "Front", "Detail"], accent: "#5C0F1B", description: "Rich deep maroon Banarasi silk saree with antique gold zari border." },
-      { sku: "RR2002", name: "Embroidered Anarkali Kurti", category: "Ladies'", price: 1299, mrp: 2199, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#881337", description: "Maroon Anarkali kurti with gold thread embroidery and dupatta." },
-      { sku: "RR2003", name: "Festive Salwar Suit Set", category: "Ladies'", price: 1599, mrp: 2699, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#6B0F1A", description: "Maroon festive salwar suit set with pants and dupatta." },
-      { sku: "RR2004", name: "3 Pcs Kurti Set", category: "Ladies'", price: 1499, mrp: 2499, isNew: true, sizes: ["S", "M", "L", "XL"], views: ["Model", "Front", "Detail"], accent: "#0F766E", description: "Teal blue 3-piece kurti set with embroidered yoke." },
-      { sku: "RR3001", name: "Boys Festive Kurta Payjama", category: "Kids'", price: 899, mrp: 1499, isNew: true, sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], views: ["Model", "Front", "Detail"], accent: "#1D4ED8", description: "Royal blue festive kurta with cream payjama for boys." },
-      { sku: "RR3002", name: "Girls Party Wear Frock", category: "Kids'", price: 999, mrp: 1599, isNew: true, sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], views: ["Model", "Front", "Detail"], accent: "#BE185D", description: "Blush pink princess party wear frock." },
-      { sku: "RR3003", name: "Kids Baba Suit", category: "Kids'", price: 699, mrp: 1199, isNew: true, sizes: ["1-2Y", "2-3Y", "4-5Y"], views: ["Model", "Front", "Detail"], accent: "#B45309", description: "Mustard yellow and cream cotton baba suit set." },
-      { sku: "RR4001", name: "School Uniform Shirt & Trouser Set", category: "School Uniforms", price: 699, mrp: 999, isNew: true, sizes: ["24", "26", "28", "30", "32", "34"], views: ["Front", "Detail", "Fit"], accent: "#1B263B", description: "Durable school uniform set for daily wear; custom school colour enquiry on WhatsApp." }
-    ];
-
-    let activeCategory = "All", wishlistOnly = false, wishlist = [], recentSkus = [], cardSelectedSizes = {}, cart = [];
-    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store", modalSku = null, modalSize = null, modalQty = 1, modalImgIdx = 0;
+    let PRODUCTS = [];
+    let activeCategory = "All", activePriceFilter = "all", wishlistOnly = false;
+    let wishlist = [], recentSkus = [], cardSelectedSizes = {}, cart = [];
+    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store";
+    let modalSku = null, modalSize = null, modalQty = 1, modalImgIdx = 0;
     let deferredPwaPrompt = null, pushedProductHistory = false, scrollTimer = null, heroIdx = 0;
 
-    function garmentSvgDataUrl(product, viewIdx) {
-      const viewLabel = (product.views && product.views[viewIdx]) || `View ${viewIdx + 1}`;
-      const base = product.accent || "#5C0F1B";
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
-        <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAF7F2"/><stop offset="100%" stop-color="#EAE3D7"/></linearGradient></defs>
-        <rect width="600" height="800" fill="url(#bg)"/>
-        <circle cx="300" cy="340" r="190" fill="${base}" opacity="0.10"/>
-        <path d="M180 230 L250 185 Q300 220 350 185 L420 230 L470 340 L405 365 L390 615 L210 615 L195 365 L130 340 Z" fill="${base}" rx="20"/>
-        <path d="M250 185 Q300 235 350 185" fill="none" stroke="#D4A017" stroke-width="8"/>
-        <rect x="288" y="220" width="24" height="390" fill="#D4A017" opacity="0.35"/>
-        <rect x="175" y="675" width="250" height="44" rx="22" fill="#1B263B"/>
-        <text x="300" y="704" text-anchor="middle" fill="#EBC24E" font-family="sans-serif" font-size="20" font-weight="700">${product.sku} • ${viewLabel}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function normalizeImagePath(src) {
+      if (!src || typeof src !== "string") return "";
+      const clean = src.trim();
+      if (!clean) return "";
+      if (/^(https?:|data:|\/)/i.test(clean)) return clean;
+      return clean.startsWith("images/") ? clean : `images/${clean}`;
+    }
+
+    function getProductImages(p) {
+      const list = [];
+      if (Array.isArray(p.images) && p.images.length) {
+        p.images.forEach(img => { const n = normalizeImagePath(img); if (n && !list.includes(n)) list.push(n); });
+      }
+      if (p.image) {
+        const n = normalizeImagePath(p.image);
+        if (n && !list.includes(n)) list.unshift(n);
+      }
+      if (p.photo) {
+        const n = normalizeImagePath(p.photo);
+        if (n && !list.includes(n)) list.unshift(n);
+      }
+      if (!list.length && p.sku) {
+        list.push(`images/${p.sku}.jpg`);
+      }
+      return list;
     }
 
     function photoSlotHTML(product, compact = false, imgIdx = 0) {
-      const src = garmentSvgDataUrl(product, imgIdx);
-      const fitClass = compact ? "object-cover" : "object-contain p-2 sm:p-4";
-      return `<img src="${src}" alt="${product.name}" loading="lazy" decoding="async" draggable="false" class="w-full h-full ${fitClass} bg-cream select-none" />`;
+      const imgs = getProductImages(product);
+      const src = imgs[imgIdx] || imgs[0] || "";
+      const fitClass = compact ? "object-cover" : "object-contain p-1 sm:p-3";
+      return `<img src="${src}" alt="${product.name}" loading="lazy" decoding="async" draggable="false"
+        onerror="this.onerror=null;this.style.opacity='0.25';"
+        class="w-full h-full ${fitClass} bg-white select-none" />`;
+    }
+
+    function normalizeProduct(raw) {
+      const sku = String(raw.sku || raw.id || "").trim();
+      const price = Number(raw.price || 0);
+      const mrp = Number(raw.mrp || price);
+      const sizes = Array.isArray(raw.sizes) && raw.sizes.length ? raw.sizes : ["Free"];
+      return {
+        sku,
+        name: String(raw.name || sku),
+        category: String(raw.category || "Men's"),
+        price,
+        mrp: mrp >= price ? mrp : price,
+        isNew: Boolean(raw.isNew),
+        sizes,
+        description: String(raw.description || "Available at Radha Rani Mall, Mehandia showroom."),
+        image: raw.image || "",
+        photo: raw.photo || "",
+        images: Array.isArray(raw.images) ? raw.images : []
+      };
+    }
+
+    async function loadProductsFromJson() {
+      document.getElementById("loadErrorState").classList.add("hidden");
+      renderSkeletons();
+      try {
+        const res = await fetch(`products.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
+        PRODUCTS = arr.map(normalizeProduct).filter(p => p.sku);
+        renderProducts();
+        renderRecentlyViewed();
+      } catch (err) {
+        console.error("Failed to load products.json:", err);
+        document.getElementById("productGrid").innerHTML = "";
+        document.getElementById("productCount").textContent = "0 items";
+        document.getElementById("loadErrorState").classList.remove("hidden");
+      }
     }
 
     function saveState() {
@@ -491,6 +547,30 @@
         localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cart));
         localStorage.setItem(STORAGE_KEY_WISHLIST, JSON.stringify(wishlist));
         localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(recentSkus));
+      } catch (_) {}
+    }
+
+    function saveCustomerInfo() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify({
+          name: document.getElementById("custName")?.value.trim() || "",
+          phone: document.getElementById("custPhone")?.value.trim() || "",
+          address: document.getElementById("custAddress")?.value.trim() || "",
+          deliveryMode,
+          paymentMode
+        }));
+      } catch (_) {}
+    }
+
+    function restoreCustomerInfo() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOMER) || "null");
+        if (!data) return;
+        if (data.name) document.getElementById("custName").value = data.name;
+        if (data.phone) document.getElementById("custPhone").value = data.phone;
+        if (data.address) document.getElementById("custAddress").value = data.address;
+        if (data.deliveryMode) setDeliveryMode(data.deliveryMode, false);
+        if (data.paymentMode) setPaymentMode(data.paymentMode, false);
       } catch (_) {}
     }
 
@@ -521,10 +601,9 @@
         document.getElementById("productGrid").scrollIntoView({ behavior: "smooth", block: "start" });
       };
       document.getElementById("heroDots").innerHTML = HERO_SLIDES.map((_, i) =>
-        `<button type="button" onclick="heroIdx=${i};renderHero();" class="h-2 rounded-full transition-all ${i === heroIdx ? "w-5 bg-gold" : "w-2 bg-white/40"}"></button>`
+        `<button type="button" onclick="heroIdx=${i};renderHero();" aria-label="Slide ${i + 1}" class="h-1.5 rounded-full transition-all ${i === heroIdx ? "w-5 bg-gold" : "w-1.5 bg-white/40"}"></button>`
       ).join("");
     }
-
     setInterval(() => { heroIdx = (heroIdx + 1) % HERO_SLIDES.length; renderHero(); }, 4500);
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -539,6 +618,14 @@
         pushedProductHistory = false;
         hideProductViewDom();
       }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      closeCart();
+      closeSizeChart();
+      closeAppDownloadModal();
+      closeProductModal(true);
     });
 
     function openAppDownloadModal() { document.getElementById("appDownloadBackdrop").classList.remove("hidden"); }
@@ -572,54 +659,79 @@
       renderProducts();
       showToast(idx >= 0 ? "Removed from Wishlist" : "Saved to Wishlist");
     }
-    function toggleWishlistView() { wishlistOnly = !wishlistOnly; document.getElementById("exitWishlistBtn").classList.toggle("hidden", !wishlistOnly); renderProducts(); }
+    function toggleWishlistView() {
+      wishlistOnly = !wishlistOnly;
+      document.getElementById("exitWishlistBtn").classList.toggle("hidden", !wishlistOnly);
+      renderCategoryPills();
+      renderProducts();
+    }
+
     function renderCategoryPills() {
       document.getElementById("categoryPills").innerHTML = CATEGORIES.map(cat => {
         const active = !wishlistOnly && cat === activeCategory;
-        return `<button type="button" onclick="wishlistOnly=false;activeCategory='${cat.replace(/'/g,"\\'")}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-bold border transition ${active ? "bg-maroon text-white border-maroon" : "bg-white text-navy border-gray-300"}">${cat}</button>`;
+        return `<button type="button" onclick="wishlistOnly=false;activeCategory='${cat.replace(/'/g,"\\'")}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold border transition ${active ? "bg-maroon text-white border-maroon shadow-sm" : "bg-white text-navy border-gray-300"}">${cat}</button>`;
+      }).join("");
+      document.getElementById("pricePills").innerHTML = PRICE_FILTERS.map(pf => {
+        const active = activePriceFilter === pf.id;
+        return `<button type="button" onclick="activePriceFilter='${pf.id}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] sm:text-xs font-bold border transition ${active ? "bg-navy text-gold-light border-navy" : "bg-white text-gray-700 border-gray-300"}">${pf.label}</button>`;
       }).join("");
     }
-    function resetFilters() { wishlistOnly = false; activeCategory = "All"; document.getElementById("searchInput").value = ""; document.getElementById("sortSelect").value = "featured"; renderCategoryPills(); renderProducts(); }
+
+    function resetFilters() {
+      wishlistOnly = false;
+      activeCategory = "All";
+      activePriceFilter = "all";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("sortSelect").value = "featured";
+      document.getElementById("exitWishlistBtn").classList.add("hidden");
+      renderCategoryPills();
+      renderProducts();
+    }
 
     function renderSkeletons() {
-      document.getElementById("productGrid").innerHTML = Array.from({ length: 4 }, () =>
-        `<div class="bg-white rounded-2xl border border-gray-200 overflow-hidden p-2.5 space-y-2"><div class="aspect-[3/4] rounded-xl skeleton"></div><div class="h-4 rounded skeleton w-3/4"></div><div class="h-8 rounded skeleton w-full"></div></div>`
+      document.getElementById("productGrid").innerHTML = Array.from({ length: 6 }, () =>
+        `<div class="bg-white rounded-2xl border border-gray-200 overflow-hidden p-2 space-y-2"><div class="aspect-[3/4] rounded-xl skeleton"></div><div class="h-3.5 rounded skeleton w-3/4"></div><div class="h-7 rounded skeleton w-full"></div></div>`
       ).join("");
     }
 
     function renderProducts() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
+      const pf = PRICE_FILTERS.find(x => x.id === activePriceFilter) || PRICE_FILTERS[0];
       let list = PRODUCTS.filter(p =>
         (!wishlistOnly || isWishlisted(p.sku)) &&
         (activeCategory === "All" || p.category === activeCategory) &&
-        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+        pf.check(p) &&
+        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
       );
       if (sort === "price-asc") list.sort((a,b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a,b) => b.price - a.price);
       if (sort === "new") list.sort((a,b) => Number(b.isNew) - Number(a.isNew));
-      if (sort === "offers") list.sort((a,b) => ((b.mrp-b.price)/b.mrp) - ((a.mrp-a.price)/a.mrp));
+      if (sort === "offers") list.sort((a,b) => ((b.mrp-b.price)/(b.mrp||1)) - ((a.mrp-a.price)/(a.mrp||1)));
       document.getElementById("catalogHeading").textContent = wishlistOnly ? "Saved Wishlist" : (activeCategory === "All" ? "All Collections" : activeCategory);
       document.getElementById("productCount").textContent = `${list.length} items`;
-      document.getElementById("emptyState").classList.toggle("hidden", list.length > 0);
+      document.getElementById("emptyState").classList.toggle("hidden", list.length > 0 || !PRODUCTS.length);
       document.getElementById("productGrid").innerHTML = list.map(p => {
-        const disc = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
         const activeSize = getCardSize(p);
         return `
-          <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col hover:border-gold transition">
-            <div class="relative aspect-[3/4] bg-cream overflow-hidden">
+          <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col hover:border-gold active:scale-[0.99] transition">
+            <div class="relative aspect-[3/4] bg-white overflow-hidden">
               ${photoSlotHTML(p, true, 0)}
               <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
-              <span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>
-              <button type="button" onclick="toggleWishlist('${p.sku}', event)" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
+              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
+              <button type="button" onclick="toggleWishlist('${p.sku}', event)" aria-label="Toggle wishlist" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
             </div>
-            <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+            <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
               <div class="space-y-1">
-                <h3 class="font-bold text-xs sm:text-sm text-navy line-clamp-2 min-h-[2.2rem]">${p.name}</h3>
-                <div class="flex items-baseline gap-1.5"><span class="text-sm sm:text-base font-extrabold text-maroon">₹${p.price}</span><span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span></div>
-                <div class="flex flex-wrap gap-1">${p.sizes.map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
+                <h3 class="font-bold text-[11px] sm:text-sm text-navy line-clamp-2 min-h-[2rem] leading-snug">${p.name}</h3>
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-sm sm:text-base font-extrabold text-maroon">₹${p.price}</span>
+                  ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ""}
+                </div>
+                <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
               </div>
-              <button type="button" onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg bg-navy hover:bg-maroon text-white text-[11px] font-bold py-2 active:scale-95 transition">+ Add</button>
+              <button type="button" onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg bg-navy hover:bg-maroon text-white text-[11px] font-bold py-1.5 active:scale-95 transition">+ Add</button>
             </div>
           </article>`;
       }).join("");
@@ -642,16 +754,18 @@
       const items = recentSkus.map(sku => PRODUCTS.find(p => p.sku === sku)).filter(Boolean);
       if (!items.length) { section.classList.add("hidden"); return; }
       section.classList.remove("hidden");
-      document.getElementById("recentlyViewedGrid").innerHTML = items.map(p => `
-        <button type="button" onclick="openProductModal('${p.sku}')" class="text-left rounded-2xl border border-gray-200 p-2 bg-cream hover:border-gold transition flex items-center gap-2.5">
-          <img src="${garmentSvgDataUrl(p, 0)}" alt="${p.name}" class="w-12 h-16 rounded-xl object-cover shrink-0" />
+      document.getElementById("recentlyViewedGrid").innerHTML = items.map(p => {
+        const img = getProductImages(p)[0] || "";
+        return `
+        <button type="button" onclick="openProductModal('${p.sku}')" class="text-left rounded-2xl border border-gray-200 p-2 bg-cream hover:border-gold transition flex items-center gap-2">
+          <img src="${img}" alt="${p.name}" loading="lazy" class="w-11 h-14 rounded-xl object-cover shrink-0 bg-white" />
           <div class="min-w-0">
-            <div class="text-[10px] font-mono font-bold text-maroon">${p.sku}</div>
-            <div class="text-xs font-bold text-navy truncate">${p.name}</div>
+            <div class="text-[9px] font-mono font-bold text-maroon">${p.sku}</div>
+            <div class="text-[11px] font-bold text-navy truncate">${p.name}</div>
             <div class="text-xs font-extrabold text-maroon">₹${p.price}</div>
           </div>
-        </button>
-      `).join("");
+        </button>`;
+      }).join("");
     }
 
     function renderRelatedProducts(currentProduct) {
@@ -659,33 +773,35 @@
       const others = PRODUCTS.filter(p => p.sku !== currentProduct.sku && p.category !== currentProduct.category);
       const related = [...sameCat, ...others].slice(0, 4);
       document.getElementById("relatedProductsGrid").innerHTML = related.map(p => {
-        const disc = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
         return `
           <article onclick="openProductModal('${p.sku}', 0, true)" class="cursor-pointer bg-cream rounded-2xl border border-gray-200 overflow-hidden flex flex-col hover:border-gold transition">
             <div class="relative aspect-[3/4] bg-white overflow-hidden">
               ${photoSlotHTML(p, true, 0)}
               <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
-              <span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>
+              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
             </div>
-            <div class="p-2.5 space-y-1">
-              <h4 class="font-bold text-xs text-navy line-clamp-2">${p.name}</h4>
-              <div class="flex items-baseline gap-1.5"><span class="text-sm font-extrabold text-maroon">₹${p.price}</span><span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span></div>
+            <div class="p-2 space-y-1">
+              <h4 class="font-bold text-[11px] text-navy line-clamp-2">${p.name}</h4>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-maroon">₹${p.price}</span>
+                ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ""}
+              </div>
             </div>
           </article>`;
       }).join("");
     }
 
     function syncModalGalleryState(p, idx, scrollTrack = false) {
-      const views = p.views || ["Front", "Detail", "Fit"];
-      modalImgIdx = Math.max(0, Math.min(idx, views.length - 1));
-      document.getElementById("modalSlideCounter").textContent = `${modalImgIdx + 1} / ${views.length}`;
-      document.getElementById("modalDots").innerHTML = views.map((_, i) => `<button type="button" onclick="goToProductPhoto(${i})" aria-label="Photo ${i + 1}" class="h-2 rounded-full transition-all ${i === modalImgIdx ? "w-5 bg-gold" : "w-2 bg-white/50"}"></button>`).join("");
-      document.getElementById("modalThumbs").innerHTML = views.map((label, i) => `
-        <button type="button" onclick="goToProductPhoto(${i})" class="flex items-center gap-1.5 rounded-xl border-2 p-1 text-[10px] font-bold shrink-0 ${i === modalImgIdx ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-navy"}">
-          <img src="${garmentSvgDataUrl(p, i)}" alt="${label}" class="w-10 h-12 rounded-lg object-cover bg-cream" />
-          <span class="pr-1">${label}</span>
+      const imgs = getProductImages(p);
+      modalImgIdx = Math.max(0, Math.min(idx, imgs.length - 1));
+      document.getElementById("modalSlideCounter").textContent = `${modalImgIdx + 1} / ${imgs.length}`;
+      document.getElementById("modalDots").innerHTML = imgs.map((_, i) => `<button type="button" onclick="goToProductPhoto(${i})" aria-label="Photo ${i + 1}" class="h-1.5 rounded-full transition-all ${i === modalImgIdx ? "w-5 bg-gold" : "w-1.5 bg-white/50"}"></button>`).join("");
+      document.getElementById("modalThumbs").innerHTML = imgs.length > 1 ? imgs.map((src, i) => `
+        <button type="button" onclick="goToProductPhoto(${i})" class="rounded-xl border-2 p-0.5 shrink-0 ${i === modalImgIdx ? "border-maroon bg-maroon-soft" : "border-gray-200 bg-white"}">
+          <img src="${src}" alt="View ${i + 1}" class="w-12 h-14 rounded-lg object-cover bg-white" />
         </button>
-      `).join("");
+      `).join("") : "";
       if (scrollTrack) {
         const track = document.getElementById("modalGalleryTrack");
         track.scrollTo({ left: modalImgIdx * track.clientWidth, behavior: "smooth" });
@@ -695,7 +811,8 @@
     function goToProductPhoto(idx) { const p = PRODUCTS.find(x => x.sku === modalSku); if (p) syncModalGalleryState(p, idx, true); }
     function slideProductPhoto(delta) {
       const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
-      const len = (p.views || ["Front", "Detail", "Fit"]).length;
+      const len = getProductImages(p).length;
+      if (len <= 1) return;
       syncModalGalleryState(p, (modalImgIdx + delta + len) % len, true);
     }
 
@@ -737,20 +854,21 @@
       if (wasClosed || skuChanged) modalQty = 1;
       modalImgIdx = imgIdx;
 
-      const views = p.views || ["Front", "Detail", "Fit"];
-      const disc = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+      const imgs = getProductImages(p);
+      const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
       document.getElementById("modalSkuBadge").textContent = p.sku;
       document.getElementById("modalCategoryBadge").textContent = p.category || "";
       document.getElementById("modalTitle").textContent = p.name;
       document.getElementById("modalPrice").textContent = `₹${p.price}`;
-      document.getElementById("modalMrp").textContent = `₹${p.mrp}`;
-      document.getElementById("modalDiscountBadge").textContent = `${disc}% OFF`;
+      document.getElementById("modalMrp").textContent = p.mrp > p.price ? `₹${p.mrp}` : "";
+      document.getElementById("modalDiscountBadge").textContent = disc > 0 ? `${disc}% OFF` : "";
+      document.getElementById("modalDiscountBadge").classList.toggle("hidden", disc <= 0);
       document.getElementById("modalDescription").textContent = p.description;
       document.getElementById("modalCartBadge").textContent = cart.reduce((s, i) => s + i.qty, 0);
       updateModalQtyUI(p);
 
       const track = document.getElementById("modalGalleryTrack");
-      track.innerHTML = views.map((_, i) => `<div class="gallery-slide h-full">${photoSlotHTML(p, false, i)}</div>`).join("");
+      track.innerHTML = imgs.map((_, i) => `<div class="gallery-slide h-full">${photoSlotHTML(p, false, i)}</div>`).join("");
       bindGallerySwipe();
       syncModalGalleryState(p, modalImgIdx, false);
       requestAnimationFrame(() => { track.scrollLeft = modalImgIdx * track.clientWidth; });
@@ -798,7 +916,7 @@
 
     function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) addItemToCart(p, getCardSize(p), 1); }
     function addItemToCart(p, size, qty) {
-      const img = garmentSvgDataUrl(p, 0);
+      const img = getProductImages(p)[0] || "";
       const ex = cart.find(i => i.sku === p.sku && i.size === size);
       if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: img, size, qty });
       saveState(); updateCartUI(); showToast(`${p.sku} (×${qty}) added to cart`);
@@ -842,9 +960,9 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="inline-flex items-center rounded-lg border border-gray-300 bg-cream overflow-hidden">
-              <button type="button" onclick="changeCartQty(${idx},-1)" class="w-6 h-6 font-extrabold text-navy hover:bg-gray-200">−</button>
+              <button type="button" onclick="changeCartQty(${idx},-1)" class="w-7 h-7 font-extrabold text-navy hover:bg-gray-200">−</button>
               <span class="px-1.5 font-extrabold text-navy">${i.qty}</span>
-              <button type="button" onclick="changeCartQty(${idx},1)" class="w-6 h-6 font-extrabold text-navy hover:bg-gray-200">+</button>
+              <button type="button" onclick="changeCartQty(${idx},1)" class="w-7 h-7 font-extrabold text-navy hover:bg-gray-200">+</button>
             </div>
             <button type="button" onclick="cart.splice(${idx},1);saveState();updateCartUI();" class="text-red-600 font-bold px-1">✕</button>
           </div>
@@ -854,19 +972,21 @@
     }
     function openCart() { document.getElementById("cartDrawerBackdrop").classList.remove("hidden"); document.getElementById("cartDrawerPanel").classList.remove("translate-x-full"); }
     function closeCart() { document.getElementById("cartDrawerBackdrop").classList.add("hidden"); document.getElementById("cartDrawerPanel").classList.add("translate-x-full"); }
-    function setDeliveryMode(m) {
+    function setDeliveryMode(m, persist = true) {
       deliveryMode = m;
       const isPickup = m === "Store Pickup";
       document.getElementById("modePickupBtn").className = `rounded-xl border-2 py-2 text-[11px] font-bold ${isPickup ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-gray-600"}`;
       document.getElementById("modeDeliveryBtn").className = `rounded-xl border-2 py-2 text-[11px] font-bold ${!isPickup ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-gray-600"}`;
       document.getElementById("addressFieldWrap").classList.toggle("hidden", isPickup);
+      if (persist) saveCustomerInfo();
       updateCartUI();
     }
-    function setPaymentMode(m) {
+    function setPaymentMode(m, persist = true) {
       paymentMode = m;
       const isCod = m === "COD / Pay at Store";
       document.getElementById("payCodBtn").className = `rounded-xl border-2 py-2 text-[11px] font-bold ${isCod ? "border-navy bg-navy text-white" : "border-gray-200 bg-white text-gray-700"}`;
       document.getElementById("payUpiBtn").className = `rounded-xl border-2 py-2 text-[11px] font-bold ${!isCod ? "border-navy bg-navy text-white" : "border-gray-200 bg-white text-gray-700"}`;
+      if (persist) saveCustomerInfo();
       updateReceiptPreview();
     }
     function buildReceiptText() {
@@ -892,6 +1012,7 @@
       const addr = document.getElementById("custAddress").value.trim();
       if (!name || !phone) { showToast("Customer Name aur Phone daalein"); return; }
       if (deliveryMode !== "Store Pickup" && !addr) { showToast("Local Delivery ke liye address daalein"); return; }
+      saveCustomerInfo();
       window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
     }
     function copyOrderMessage(showMsg = true) {
@@ -907,14 +1028,11 @@
     }
 
     loadSavedState();
+    restoreCustomerInfo();
     renderHero();
     renderCategoryPills();
-    renderSkeletons();
-    setTimeout(() => {
-      renderProducts();
-      renderRecentlyViewed();
-      updateCartUI();
-    }, 180);
+    updateCartUI();
+    loadProductsFromJson();
   </script>
 </body>
 </html>
