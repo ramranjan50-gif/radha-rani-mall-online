@@ -89,6 +89,24 @@
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
     let products = [], activeCat = "All", cart = [];
 
+    function makeFallbackSvg(cat, id) {
+      const palette = {
+        "Men's": ["#29435c", "#dbeafe"],
+        "Ladies'": ["#7c1d30", "#ffe4e6"],
+        "Kids'": ["#9a5b13", "#fef3c7"],
+        "School Uniforms": ["#1f4d3a", "#dcfce7"]
+      };
+      const [bg, fg] = palette[cat] || ["#334155", "#e2e8f0"];
+      const safeCat = String(cat || "Item").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const safeId = String(id || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='450'>` +
+        `<rect width='100%' height='100%' fill='${bg}'/>` +
+        `<text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' fill='#ffffff' font-size='32' font-family='Arial'>${safeCat}</text>` +
+        `<text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' fill='${fg}' font-size='22' font-family='Arial'>${safeId}</text>` +
+        `</svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
     async function init() {
       renderTabs();
       try {
@@ -122,9 +140,12 @@
       grid.innerHTML = list.map((p, idx) => {
         const sizes = (p.sizes || ["Free"]).map(s => `<option value="${s}">${s}</option>`).join("");
         const inStock = Number(p.stock) > 0;
+        const imgSrc = p.image || makeFallbackSvg(p.category, p.id);
+        const safeCat = String(p.category || "").replace(/'/g, "\\'");
+        const safeId = String(p.id || "").replace(/'/g, "\\'");
         return `
           <article class="card">
-            <img src="${p.image || ''}" alt="${p.name}" onerror="this.style.background='#e5dfd5'" />
+            <img src="${imgSrc}" alt="${p.name}" onerror="this.onerror=null;this.src=makeFallbackSvg('${safeCat}','${safeId}');" />
             <div class="body">
               <div class="badge ${inStock?'in':'out'}">${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}</div>
               <div><strong>${p.name}</strong> <small>(${p.id})</small></div>
