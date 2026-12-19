@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Radha Rani Mall • Family Garment Showroom, Mehandia</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#5C0F1B" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn(err));
+      });
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -48,6 +57,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="openAppDownloadModal()" class="inline-flex items-center gap-1 rounded-full bg-emerald-600 hover:bg-emerald-500 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/60 shadow">
+          <span>⬇</span>
+          <span>Download App</span>
+        </button>
         <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40">
           <span id="headerHeartIcon">♡</span>
           <span class="hidden sm:inline">Wishlist</span>
@@ -67,7 +80,10 @@
         <span class="bg-gold/20 text-gold-light border border-gold/50 rounded-full px-2 py-0.5 font-bold uppercase text-[9px] sm:text-[10px]">Free Delivery ₹2,000+</span>
         <span class="text-gray-200 font-medium">Store Pickup (Free) &bull; Local Delivery (₹50 under ₹2,000)</span>
       </div>
-      <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WhatsApp: 9939946997</a>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="handleAppDownload()" class="text-emerald-300 hover:underline font-bold">Get Android APK</button>
+        <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WhatsApp: 9939946997</a>
+      </div>
     </div>
   </section>
 
@@ -129,6 +145,28 @@
     </span>
     <span>WhatsApp Chat</span>
   </a>
+
+  <!-- App Download / Install Modal -->
+  <div id="appDownloadBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4" onclick="closeAppDownloadModal()">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-2 border-gold">
+      <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b border-gold/60">
+        <div>
+          <h3 class="font-extrabold text-base">Radha Rani Mall App</h3>
+          <p class="text-[11px] text-gold-light">Android APK &amp; Instant Install</p>
+        </div>
+        <button type="button" onclick="closeAppDownloadModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
+      </div>
+      <div class="p-4 space-y-3 bg-cream text-xs sm:text-sm">
+        <p class="text-navy font-medium">Customer apne Android phone par direct APK download ya instant app install kar sakte hain:</p>
+        <div class="space-y-2">
+          <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden w-full rounded-xl bg-navy hover:bg-maroon text-white font-bold py-2.5">Install App (Instant PWA)</button>
+          <button type="button" onclick="handleAppDownload()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5">Download Android APK</button>
+          <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%2C%20mujhe%20Android%20app%20ka%20link%20chahiye." target="_blank" rel="noopener noreferrer" class="block text-center w-full rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy font-bold py-2">Request APK on WhatsApp</a>
+        </div>
+        <p id="apkStatusNote" class="text-[11px] text-gray-600 leading-relaxed">APK install karte waqt Android mein "Install from unknown sources" allow karein. GitHub Releases link set hote hi direct download shuru ho jayega.</p>
+      </div>
+    </div>
+  </div>
 
   <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/55" onclick="closeCart()"></div>
   <aside id="cartDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl translate-x-full flex flex-col">
@@ -217,6 +255,7 @@
   <script>
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
     const WHATSAPP_NUMBER = "919939946997";
+    const APP_APK_URL = ""; // GitHub Release APK link yahan daalein, jaise: "https://github.com/ramranjan50-gif/radha-rani-mall-online/releases/latest/download/radha-rani-mall.apk"
     const LOCAL_DELIVERY_CHARGE = 50;
     const FREE_DELIVERY_THRESHOLD = 2000;
 
@@ -239,6 +278,41 @@
     let PRODUCTS = [...FALLBACK_PRODUCTS];
     let activeCategory = "All", wishlistOnly = false, wishlist = [], cardSelectedSizes = {}, cart = [];
     let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store", modalSku = null, modalSize = null, modalImgIdx = 0;
+    let deferredPwaPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      document.getElementById("pwaInstallBtn")?.classList.remove("hidden");
+    });
+
+    function openAppDownloadModal() {
+      document.getElementById("appDownloadBackdrop").classList.remove("hidden");
+    }
+    function closeAppDownloadModal() {
+      document.getElementById("appDownloadBackdrop").classList.add("hidden");
+    }
+    async function triggerPwaInstall() {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      document.getElementById("pwaInstallBtn")?.classList.add("hidden");
+      closeAppDownloadModal();
+    }
+    function handleAppDownload() {
+      if (APP_APK_URL && APP_APK_URL.trim()) {
+        window.open(APP_APK_URL.trim(), "_blank", "noopener,noreferrer");
+        showToast("APK download started");
+        return;
+      }
+      if (deferredPwaPrompt) {
+        triggerPwaInstall();
+        return;
+      }
+      openAppDownloadModal();
+      showToast("APK link soon • WhatsApp par bhi mang sakte hain");
+    }
 
     function getProductImages(p) {
       if (Array.isArray(p.images) && p.images.length) return p.images;
