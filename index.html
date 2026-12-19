@@ -188,14 +188,14 @@
   </aside>
 
   <div id="productModalBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProductModal()">
-    <div onclick="event.stopPropagation()" class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b-2 border-gold">
+    <div onclick="event.stopPropagation()" class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b-2 border-gold sticky top-0 z-10">
         <span id="modalSkuBadge" class="rounded bg-navy text-gold-light px-2 py-0.5 text-[10px] font-mono font-bold">RR1001</span>
         <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
       <div class="p-4 space-y-3 bg-cream">
-        <div id="modalMediaSlot" class="aspect-[4/3] rounded-2xl overflow-hidden border border-gray-200 bg-white"></div>
-        <div id="modalThumbs" class="flex gap-2"></div>
+        <div id="modalMediaSlot" class="aspect-[3/4] max-h-[58vh] mx-auto rounded-2xl overflow-hidden border border-gray-200 bg-white"></div>
+        <div id="modalThumbs" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
         <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-navy"></h2>
         <div class="flex items-baseline gap-2">
           <span id="modalPrice" class="text-xl font-extrabold text-maroon"></span>
@@ -249,13 +249,14 @@
     function photoSlotHTML(product, compact = false, imgIdx = 0) {
       const imgs = getProductImages(product);
       const src = imgs[imgIdx] || imgs[0];
+      const fitClass = compact ? "object-contain p-1" : "object-contain p-2";
       return `
         <div class="relative w-full h-full bg-gray-100 flex flex-col items-center justify-center text-center">
           <img
             src="${src}"
             alt="${product.name}"
             loading="lazy"
-            class="w-full h-full object-cover"
+            class="w-full h-full ${fitClass}"
             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
           />
           <div class="hidden flex-col items-center justify-center gap-1 text-navy/70 p-2">
@@ -302,7 +303,7 @@
         const activeSize = getCardSize(p);
         return `
           <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="relative aspect-[4/3.5] bg-gray-100 overflow-hidden">
+            <div class="relative aspect-[3/4] bg-gray-100 overflow-hidden">
               ${photoSlotHTML(p, true, 0)}
               <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
               <span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>
@@ -330,8 +331,8 @@
       document.getElementById("modalSkuBadge").textContent = p.sku;
       document.getElementById("modalMediaSlot").innerHTML = photoSlotHTML(p, false, modalImgIdx);
       document.getElementById("modalThumbs").innerHTML = imgs.map((src, i) => `
-        <button type="button" onclick="openProductModal('${p.sku}', ${i})" class="flex items-center gap-1.5 rounded-xl border-2 p-1 text-[10px] font-bold ${i === modalImgIdx ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-navy"}">
-          <img src="${src}" alt="${views[i] || `View ${i+1}`}" class="w-10 h-10 rounded-lg object-cover" onerror="this.style.display='none'" />
+        <button type="button" onclick="openProductModal('${p.sku}', ${i})" class="flex items-center gap-1.5 rounded-xl border-2 p-1 text-[10px] font-bold shrink-0 ${i === modalImgIdx ? "border-maroon bg-maroon-soft text-maroon" : "border-gray-200 bg-white text-navy"}">
+          <img src="${src}" alt="${views[i] || `View ${i+1}`}" class="w-10 h-12 rounded-lg object-contain bg-gray-100" onerror="this.style.display='none'" />
           <span class="pr-1">${views[i] || `View ${i+1}`}</span>
         </button>
       `).join("");
@@ -382,7 +383,7 @@
       document.getElementById("cartItemsContainer").innerHTML = cart.map((i, idx) => `
         <div class="bg-white rounded-xl p-2 border flex justify-between items-center gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <img src="${i.image}" alt="${i.name}" class="w-11 h-11 rounded-lg object-cover shrink-0 bg-gray-100" onerror="this.style.display='none'" />
+            <img src="${i.image}" alt="${i.name}" class="w-11 h-14 rounded-lg object-contain shrink-0 bg-gray-100" onerror="this.style.display='none'" />
             <div class="truncate"><b>${i.name}</b> <span class="font-mono">(${i.sku})</span> • ${i.size} × ${i.qty}</div>
           </div>
           <button type="button" onclick="cart.splice(${idx},1);updateCartUI();" class="text-red-600 font-bold shrink-0">✕</button>
