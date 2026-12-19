@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radha Rani Mall — Online Store</title>
+  <style>
+    :root { --bg:#f7f5f2; --card:#fff; --ink:#1d1b18; --muted:#666; --accent:#7c1d30; --ok:#166534; --out:#991b1b; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    header { position:sticky; top:0; z-index:10; background:var(--accent); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    header h1 { margin:0; font-size:18px; }
+    header small { display:block; opacity:.9; font-size:12px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; padding:14px 18px; align-items:center; }
+    input, select, textarea { padding:9px 11px; border:1px solid #d5d0c8; border-radius:8px; background:#fff; font-size:14px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+    .tab { border:1px solid var(--accent); background:#fff; color:var(--accent); padding:7px 12px; border-radius:999px; cursor:pointer; font-size:13px; }
+    .tab.active { background:var(--accent); color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; padding:0 18px 28px; }
+    .card { background:var(--card); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.06); display:flex; flex-direction:column; }
+    .card img { width:100%; height:190px; object-fit:cover; background:#ece7df; }
+    .body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .price { font-weight:700; font-size:16px; }
+    .badge { font-size:12px; font-weight:600; }
+    .in { color:var(--ok); }
+    .out { color:var(--out); }
+    button.add { margin-top:auto; background:var(--accent); color:#fff; border:0; padding:9px; border-radius:8px; cursor:pointer; font-weight:600; }
+    button.add:disabled { background:#aaa; cursor:not-allowed; }
+    .cart-btn { background:#fff; color:var(--accent); border:0; padding:9px 14px; border-radius:8px; font-weight:700; cursor:pointer; }
+    .drawer { position:fixed; right:0; top:0; bottom:0; width:min(380px,100vw); background:#fff; box-shadow:-6px 0 24px rgba(0,0,0,.18); padding:18px; display:none; flex-direction:column; gap:10px; z-index:30; overflow:auto; }
+    .drawer.open { display:flex; }
+    .row { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #eee; padding:8px 0; font-size:14px; }
+    .wa { background:#15803d; color:#fff; border:0; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; width:100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Radha Rani Mall</h1>
+      <small>Family Garment Showroom • Mehandia, Bihar</small>
+    </div>
+    <button class="cart-btn" onclick="toggleCart(true)">Cart (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <div class="controls">
+    <input id="search" placeholder="Search kapde / barcode..." oninput="renderProducts()" />
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">Your Order Cart</h3>
+      <button onclick="toggleCart(false)">Close</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="font-weight:700;">Total: ₹<span id="cartTotal">0</span></div>
+    <input id="custName" placeholder="Aapka naam" />
+    <input id="custPhone" placeholder="Mobile number" />
+    <select id="deliveryMode">
+      <option value="Store Pickup (Mehandia)">Store Pickup (Mehandia)</option>
+      <option value="Home Delivery">Home Delivery</option>
+    </select>
+    <select id="payMode">
+      <option value="UPI on Delivery/Pickup">UPI on Delivery/Pickup</option>
+      <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+    </select>
+    <textarea id="custAddr" rows="2" placeholder="Address / landmark (agar delivery chahiye)"></textarea>
+    <button class="wa" onclick="orderWhatsApp()">Order on WhatsApp</button>
+  </aside>
+
+  <script>
+    const WHATSAPP_NUMBER = "919999999999"; // Apna 91 + 10-digit WhatsApp Business number dalein
+    const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
+    let products = [], activeCat = "All", cart = [];
+
+    async function init() {
+      renderTabs();
+      try {
+        const res = await fetch("./products.json?v=" + Date.now());
+        products = await res.json();
+      } catch {
+        products = [];
+      }
+      renderProducts();
+    }
+
+    function renderTabs() {
+      const el = document.getElementById("tabs");
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="tab ${c===activeCat?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c) { activeCat = c; renderTabs(); renderProducts(); }
+
+    function renderProducts() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = products.filter(p =>
+        (activeCat === "All" || p.category === activeCat) &&
+        (!q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q))
+      );
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = `<p style="padding:0 18px;">Koi product nahi mila. Agar aap file:// se khol rahe hain to Cloudflare Pages ya local server par check karein.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map((p, idx) => {
+        const sizes = (p.sizes || ["Free"]).map(s => `<option value="${s}">${s}</option>`).join("");
+        const inStock = Number(p.stock) > 0;
+        return `
+          <article class="card">
+            <img src="${p.image || ''}" alt="${p.name}" onerror="this.style.background='#e5dfd5'" />
+            <div class="body">
+              <div class="badge ${inStock?'in':'out'}">${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}</div>
+              <div><strong>${p.name}</strong> <small>(${p.id})</small></div>
+              <div class="price">₹${p.price}</div>
+              <select id="sz-${idx}" ${inStock?'':'disabled'}>${sizes}</select>
+              <button class="add" ${inStock?'':'disabled'} onclick="addToCart(${idx})">${inStock?'Add to Cart':'Out of Stock'}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addToCart(idx) {
+      const p = products[idx];
+      const size = document.getElementById("sz-" + idx).value;
+      const found = cart.find(i => i.id === p.id && i.size === size);
+      if (found) found.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: p.price, size, qty: 1 });
+      updateCart();
+      toggleCart(true);
+    }
+
+    function updateCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("cartItems").innerHTML = cart.length
+        ? cart.map((i, k) => `<div class="row"><span>${i.name} (${i.size}) x${i.qty}</span><span>₹${i.price*i.qty} <button onclick="rmItem(${k})">x</button></span></div>`).join("")
+        : `<p>Cart khali hai.</p>`;
+    }
+    function rmItem(k) { cart.splice(k, 1); updateCart(); }
+    function toggleCart(open) { document.getElementById("drawer").classList.toggle("open", open); }
+
+    function orderWhatsApp() {
+      if (!cart.length) return alert("Pehle cart mein item add karein.");
+      const name = document.getElementById("custName").value.trim() || "Customer";
+      const phone = document.getElementById("custPhone").value.trim() || "-";
+      const mode = document.getElementById("deliveryMode").value;
+      const pay = document.getElementById("payMode").value;
+      const addr = document.getElementById("custAddr").value.trim() || "-";
+      const lines = cart.map(i => `- ${i.name} [${i.id}] Size:${i.size} x${i.qty} = ₹${i.price*i.qty}`).join("\n");
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = `*Radha Rani Mall — New Order*\nName: ${name}\nPhone: ${phone}\nMode: ${mode}\nPayment: ${pay}\nAddress: ${addr}\n\nItems:\n${lines}\n*Total: ₹${total}*`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    init();
+  </script>
+</body>
+</html>
