@@ -1,0 +1,210 @@
+[
+  {
+    "sku": "RR1001",
+    "name": "Royal Cotton Formal Shirt",
+    "category": "Men's",
+    "price": 799,
+    "mrp": 1299,
+    "isNew": false,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Front", "Detail", "Fit"],
+    "images": [
+      "./images/RR1001-1.jpg",
+      "./images/RR1001-2.jpg",
+      "./images/RR1001-3.jpg"
+    ],
+    "description": "100% combed cotton formal shirt with structured collar and button placket."
+  },
+  {
+    "sku": "RR1002",
+    "name": "Festive Silk Blend Kurta",
+    "category": "Men's",
+    "price": 1199,
+    "mrp": 1899,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Front", "Detail", "Fit"],
+    "images": [
+      "./images/RR1002-1.jpg",
+      "./images/RR1002-2.jpg",
+      "./images/RR1002-3.jpg"
+    ],
+    "description": "Art silk blend festive kurta with subtle zari placket."
+  },
+  {
+    "sku": "RR1003",
+    "name": "Slim-Fit Stretch Denim Jeans",
+    "category": "Men's",
+    "price": 1099,
+    "mrp": 1699,
+    "isNew": false,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR1003-1.jpg",
+      "./images/RR1003-2.jpg",
+      "./images/RR1003-3.jpg"
+    ],
+    "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching."
+  },
+  {
+    "sku": "RR1004",
+    "name": "Oversized Cotton T-Shirt",
+    "category": "Men's",
+    "price": 649,
+    "mrp": 1099,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR1004-1.jpg",
+      "./images/RR1004-2.jpg",
+      "./images/RR1004-3.jpg"
+    ],
+    "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck."
+  },
+  {
+    "sku": "RR1005",
+    "name": "Printed Oversized T-Shirt",
+    "category": "Men's",
+    "price": 749,
+    "mrp": 1299,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR1005-1.jpg",
+      "./images/RR1005-2.jpg",
+      "./images/RR1005-3.jpg"
+    ],
+    "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders."
+  },
+  {
+    "sku": "RR1006",
+    "name": "Cargo Trousers",
+    "category": "Men's",
+    "price": 1199,
+    "mrp": 1899,
+    "isNew": true,
+    "sizes": ["28", "30", "32", "34"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR1006-1.jpg",
+      "./images/RR1006-2.jpg",
+      "./images/RR1006-3.jpg"
+    ],
+    "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching."
+  },
+  {
+    "sku": "RR2001",
+    "name": "Banarasi Zari Saree",
+    "category": "Ladies'",
+    "price": 1899,
+    "mrp": 3299,
+    "isNew": true,
+    "sizes": ["Free"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR2001-1.jpg",
+      "./images/RR2001-2.jpg",
+      "./images/RR2001-3.jpg"
+    ],
+    "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu."
+  },
+  {
+    "sku": "RR2002",
+    "name": "Embroidered Anarkali Kurti",
+    "category": "Ladies'",
+    "price": 1299,
+    "mrp": 2199,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR2002-1.jpg",
+      "./images/RR2002-2.jpg",
+      "./images/RR2002-3.jpg"
+    ],
+    "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta."
+  },
+  {
+    "sku": "RR2003",
+    "name": "Festive Salwar Suit Set",
+    "category": "Ladies'",
+    "price": 1599,
+    "mrp": 2699,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR2003-1.jpg",
+      "./images/RR2003-2.jpg",
+      "./images/RR2003-3.jpg"
+    ],
+    "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta."
+  },
+  {
+    "sku": "RR2004",
+    "name": "3 Pcs Kurti Set",
+    "category": "Ladies'",
+    "price": 1499,
+    "mrp": 2499,
+    "isNew": true,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR2004-1.jpg",
+      "./images/RR2004-2.jpg",
+      "./images/RR2004-3.jpg"
+    ],
+    "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta."
+  },
+  {
+    "sku": "RR3001",
+    "name": "Boys Festive Kurta Payjama",
+    "category": "Kids'",
+    "price": 899,
+    "mrp": 1499,
+    "isNew": true,
+    "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR3001-1.jpg",
+      "./images/RR3001-2.jpg",
+      "./images/RR3001-3.jpg"
+    ],
+    "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys."
+  },
+  {
+    "sku": "RR3002",
+    "name": "Girls Party Wear Frock",
+    "category": "Kids'",
+    "price": 999,
+    "mrp": 1599,
+    "isNew": true,
+    "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR3002-1.jpg",
+      "./images/RR3002-2.jpg",
+      "./images/RR3002-3.jpg"
+    ],
+    "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt."
+  },
+  {
+    "sku": "RR3003",
+    "name": "Kids Baba Suit",
+    "category": "Kids'",
+    "price": 699,
+    "mrp": 1199,
+    "isNew": true,
+    "sizes": ["1-2Y", "2-3Y", "4-5Y"],
+    "views": ["Model", "Front", "Detail"],
+    "images": [
+      "./images/RR3003-1.jpg",
+      "./images/RR3003-2.jpg",
+      "./images/RR3003-3.jpg"
+    ],
+    "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids."
+  }
+]
