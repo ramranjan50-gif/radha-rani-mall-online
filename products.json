@@ -1,52 +1,194 @@
 [
-  { "sku": "RR1001", "name": "Cotton Formal Shirt #1", "category": "Men's", "price": 799, "mrp": 1299, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1001-1.jpg", "./images/dummy/RR1001-2.jpg"] },
-  { "sku": "RR1002", "name": "Festive Silk Kurta #2", "category": "Men's", "price": 1199, "mrp": 1899, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1002-1.jpg", "./images/dummy/RR1002-2.jpg"] },
-  { "sku": "RR1003", "name": "Stretch Denim Jeans #3", "category": "Men's", "price": 1099, "mrp": 1699, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1003-1.jpg", "./images/dummy/RR1003-2.jpg"] },
-  { "sku": "RR1004", "name": "Linen Casual Shirt #4", "category": "Men's", "price": 899, "mrp": 1399, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1004-1.jpg", "./images/dummy/RR1004-2.jpg"] },
-  { "sku": "RR1005", "name": "Pathani Kurta Set #5", "category": "Men's", "price": 1399, "mrp": 2199, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1005-1.jpg", "./images/dummy/RR1005-2.jpg"] },
-  { "sku": "RR1006", "name": "Oxford Check Shirt #6", "category": "Men's", "price": 849, "mrp": 1349, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1006-1.jpg", "./images/dummy/RR1006-2.jpg"] },
-  { "sku": "RR1007", "name": "Chinos Trouser #7", "category": "Men's", "price": 999, "mrp": 1599, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1007-1.jpg", "./images/dummy/RR1007-2.jpg"] },
-  { "sku": "RR1008", "name": "Nehru Jacket Set #8", "category": "Men's", "price": 1799, "mrp": 2799, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1008-1.jpg", "./images/dummy/RR1008-2.jpg"] },
-  { "sku": "RR1009", "name": "Polo Collar Tee #9", "category": "Men's", "price": 599, "mrp": 999, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1009-1.jpg", "./images/dummy/RR1009-2.jpg"] },
-  { "sku": "RR1010", "name": "Cotton Cargo Pant #10", "category": "Men's", "price": 1149, "mrp": 1749, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1010-1.jpg", "./images/dummy/RR1010-2.jpg"] },
-  { "sku": "RR1011", "name": "Mandarin Kurta #11", "category": "Men's", "price": 1049, "mrp": 1649, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1011-1.jpg", "./images/dummy/RR1011-2.jpg"] },
-  { "sku": "RR1012", "name": "Clubwear Shirt #12", "category": "Men's", "price": 929, "mrp": 1449, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1012-1.jpg", "./images/dummy/RR1012-2.jpg"] },
-  { "sku": "RR1013", "name": "Washed Blue Jeans #13", "category": "Men's", "price": 1249, "mrp": 1899, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR1013-1.jpg", "./images/dummy/RR1013-2.jpg"] },
-  { "sku": "RR2001", "name": "Banarasi Zari Saree #1", "category": "Ladies'", "price": 1899, "mrp": 3299, "sizes": ["Free"], "images": ["./images/dummy/RR2001-1.jpg", "./images/dummy/RR2001-2.jpg"] },
-  { "sku": "RR2002", "name": "Embroidered Kurti #2", "category": "Ladies'", "price": 949, "mrp": 1599, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2002-1.jpg", "./images/dummy/RR2002-2.jpg"] },
-  { "sku": "RR2003", "name": "Festive Salwar Suit #3", "category": "Ladies'", "price": 1499, "mrp": 2499, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2003-1.jpg", "./images/dummy/RR2003-2.jpg"] },
-  { "sku": "RR2004", "name": "Georgette Dupatta Set #4", "category": "Ladies'", "price": 1299, "mrp": 2099, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2004-1.jpg", "./images/dummy/RR2004-2.jpg"] },
-  { "sku": "RR2005", "name": "Cotton Palazzo Suit #5", "category": "Ladies'", "price": 1149, "mrp": 1799, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2005-1.jpg", "./images/dummy/RR2005-2.jpg"] },
-  { "sku": "RR2006", "name": "Chanderi Silk Saree #6", "category": "Ladies'", "price": 2199, "mrp": 3599, "sizes": ["Free"], "images": ["./images/dummy/RR2006-1.jpg", "./images/dummy/RR2006-2.jpg"] },
-  { "sku": "RR2007", "name": "Straight Rayon Kurti #7", "category": "Ladies'", "price": 699, "mrp": 1149, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2007-1.jpg", "./images/dummy/RR2007-2.jpg"] },
-  { "sku": "RR2008", "name": "Anarkali Gown Set #8", "category": "Ladies'", "price": 1699, "mrp": 2699, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2008-1.jpg", "./images/dummy/RR2008-2.jpg"] },
-  { "sku": "RR2009", "name": "Printed Co-ord Set #9", "category": "Ladies'", "price": 1099, "mrp": 1699, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2009-1.jpg", "./images/dummy/RR2009-2.jpg"] },
-  { "sku": "RR2010", "name": "Organza Border Saree #10", "category": "Ladies'", "price": 1599, "mrp": 2599, "sizes": ["Free"], "images": ["./images/dummy/RR2010-1.jpg", "./images/dummy/RR2010-2.jpg"] },
-  { "sku": "RR2011", "name": "A-Line Cotton Kurti #11", "category": "Ladies'", "price": 799, "mrp": 1299, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2011-1.jpg", "./images/dummy/RR2011-2.jpg"] },
-  { "sku": "RR2012", "name": "Mirror Work Suit #12", "category": "Ladies'", "price": 1849, "mrp": 2999, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2012-1.jpg", "./images/dummy/RR2012-2.jpg"] },
-  { "sku": "RR2013", "name": "Daily Legging Kurti #13", "category": "Ladies'", "price": 649, "mrp": 1049, "sizes": ["S", "M", "L", "XL"], "images": ["./images/dummy/RR2013-1.jpg", "./images/dummy/RR2013-2.jpg"] },
-  { "sku": "RR3001", "name": "Boys Kurta Pyjama #1", "category": "Kids'", "price": 699, "mrp": 1199, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3001-1.jpg", "./images/dummy/RR3001-2.jpg"] },
-  { "sku": "RR3002", "name": "Girls Party Frock #2", "category": "Kids'", "price": 749, "mrp": 1299, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3002-1.jpg", "./images/dummy/RR3002-2.jpg"] },
-  { "sku": "RR3003", "name": "Kids Printed Tee #3", "category": "Kids'", "price": 399, "mrp": 649, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3003-1.jpg", "./images/dummy/RR3003-2.jpg"] },
-  { "sku": "RR3004", "name": "Festive Ethnic Set #4", "category": "Kids'", "price": 899, "mrp": 1449, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3004-1.jpg", "./images/dummy/RR3004-2.jpg"] },
-  { "sku": "RR3005", "name": "Playtime Dungaree #5", "category": "Kids'", "price": 649, "mrp": 999, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3005-1.jpg", "./images/dummy/RR3005-2.jpg"] },
-  { "sku": "RR3006", "name": "Kids Denim Shorts Set #6", "category": "Kids'", "price": 549, "mrp": 899, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3006-1.jpg", "./images/dummy/RR3006-2.jpg"] },
-  { "sku": "RR3007", "name": "Girls Lehenga Choli #7", "category": "Kids'", "price": 1099, "mrp": 1799, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3007-1.jpg", "./images/dummy/RR3007-2.jpg"] },
-  { "sku": "RR3008", "name": "Boys Waistcoat Set #8", "category": "Kids'", "price": 949, "mrp": 1549, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3008-1.jpg", "./images/dummy/RR3008-2.jpg"] },
-  { "sku": "RR3009", "name": "Cotton Night Suit #9", "category": "Kids'", "price": 499, "mrp": 799, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3009-1.jpg", "./images/dummy/RR3009-2.jpg"] },
-  { "sku": "RR3010", "name": "Hoodie Track Set #10", "category": "Kids'", "price": 799, "mrp": 1299, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3010-1.jpg", "./images/dummy/RR3010-2.jpg"] },
-  { "sku": "RR3011", "name": "Girls Floral Dress #11", "category": "Kids'", "price": 629, "mrp": 999, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3011-1.jpg", "./images/dummy/RR3011-2.jpg"] },
-  { "sku": "RR3012", "name": "Boys Shirt Pant Set #12", "category": "Kids'", "price": 679, "mrp": 1099, "sizes": ["2-4Y", "4-6Y", "6-8Y", "8-10Y"], "images": ["./images/dummy/RR3012-1.jpg", "./images/dummy/RR3012-2.jpg"] },
-  { "sku": "RR4001", "name": "White Uniform Shirt #1", "category": "School Uniforms", "price": 349, "mrp": 499, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4001-1.jpg", "./images/dummy/RR4001-2.jpg"] },
-  { "sku": "RR4002", "name": "Navy Uniform Trouser #2", "category": "School Uniforms", "price": 449, "mrp": 650, "sizes": ["26", "28", "30", "32"], "images": ["./images/dummy/RR4002-1.jpg", "./images/dummy/RR4002-2.jpg"] },
-  { "sku": "RR4003", "name": "Uniform Tunic Set #3", "category": "School Uniforms", "price": 529, "mrp": 799, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4003-1.jpg", "./images/dummy/RR4003-2.jpg"] },
-  { "sku": "RR4004", "name": "School House Tee #4", "category": "School Uniforms", "price": 299, "mrp": 449, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4004-1.jpg", "./images/dummy/RR4004-2.jpg"] },
-  { "sku": "RR4005", "name": "Sports Track Lower #5", "category": "School Uniforms", "price": 399, "mrp": 599, "sizes": ["26", "28", "30", "32"], "images": ["./images/dummy/RR4005-1.jpg", "./images/dummy/RR4005-2.jpg"] },
-  { "sku": "RR4006", "name": "Pleated School Skirt #6", "category": "School Uniforms", "price": 429, "mrp": 649, "sizes": ["26", "28", "30", "32"], "images": ["./images/dummy/RR4006-1.jpg", "./images/dummy/RR4006-2.jpg"] },
-  { "sku": "RR4007", "name": "Uniform Half Shirt #7", "category": "School Uniforms", "price": 319, "mrp": 479, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4007-1.jpg", "./images/dummy/RR4007-2.jpg"] },
-  { "sku": "RR4008", "name": "School Blazer #8", "category": "School Uniforms", "price": 1199, "mrp": 1699, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4008-1.jpg", "./images/dummy/RR4008-2.jpg"] },
-  { "sku": "RR4009", "name": "Winter Sweater #9", "category": "School Uniforms", "price": 549, "mrp": 849, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4009-1.jpg", "./images/dummy/RR4009-2.jpg"] },
-  { "sku": "RR4010", "name": "Uniform Tie & Belt #10", "category": "School Uniforms", "price": 199, "mrp": 299, "sizes": ["Free"], "images": ["./images/dummy/RR4010-1.jpg", "./images/dummy/RR4010-2.jpg"] },
-  { "sku": "RR4011", "name": "School Socks Pair #11", "category": "School Uniforms", "price": 129, "mrp": 199, "sizes": ["Free"], "images": ["./images/dummy/RR4011-1.jpg", "./images/dummy/RR4011-2.jpg"] },
-  { "sku": "RR4012", "name": "Salwar School Set #12", "category": "School Uniforms", "price": 599, "mrp": 899, "sizes": ["28", "30", "32", "34"], "images": ["./images/dummy/RR4012-1.jpg", "./images/dummy/RR4012-2.jpg"] }
+  {
+    "sku": "RR1001",
+    "name": "Royal Cotton Formal Shirt",
+    "category": "Men's",
+    "price": 799,
+    "mrp": 1299,
+    "isNew": false,
+    "sizes": ["S", "M", "L", "XL"],
+    "views": ["Front", "Detail", "Fit"],
+    "images": [
+      "./images/RR1001-1.jpg",
+      "./images/RR1001-2.jpg",
+      "./images/RR1001-3.jpg"
+    ],
+    "description": "100% combed cotton formal shirt with structured collar and button placket."
+  }
+{
+  "sku": "RR1002",
+  "name": "Festive Silk Blend Kurta",
+  "category": "Men's",
+  "price": 1199,
+  "mrp": 1899,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Front", "Detail", "Fit"],
+  "images": [
+    "./images/RR1002-1.jpg",
+    "./images/RR1002-2.jpg",
+    "./images/RR1002-3.jpg"
+  ],
+  "description": "Art silk blend festive kurta with subtle zari placket."
+}
+{
+  "sku": "RR1003",
+  "name": "Slim-Fit Stretch Denim Jeans",
+  "category": "Men's",
+  "price": 1099,
+  "mrp": 1699,
+  "isNew": false,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR1003-1.jpg",
+    "./images/RR1003-2.jpg",
+    "./images/RR1003-3.jpg"
+  ],
+  "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching."
+}
+{
+  "sku": "RR2001",
+  "name": "Banarasi Zari Saree",
+  "category": "Ladies'",
+  "price": 1899,
+  "mrp": 3299,
+  "isNew": true,
+  "sizes": ["Free"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR2001-1.jpg",
+    "./images/RR2001-2.jpg",
+    "./images/RR2001-3.jpg"
+  ],
+  "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu."
+}
+{
+  "sku": "RR2002",
+  "name": "Embroidered Anarkali Kurti",
+  "category": "Ladies'",
+  "price": 1299,
+  "mrp": 2199,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR2002-1.jpg",
+    "./images/RR2002-2.jpg",
+    "./images/RR2002-3.jpg"
+  ],
+  "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta."
+}
+{
+  "sku": "RR2003",
+  "name": "Festive Salwar Suit Set",
+  "category": "Ladies'",
+  "price": 1599,
+  "mrp": 2699,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR2003-1.jpg",
+    "./images/RR2003-2.jpg",
+    "./images/RR2003-3.jpg"
+  ],
+  "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta."
+}
+{
+  "sku": "RR3001",
+  "name": "Boys Festive Kurta Payjama",
+  "category": "Kids'",
+  "price": 899,
+  "mrp": 1499,
+  "isNew": true,
+  "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR3001-1.jpg",
+    "./images/RR3001-2.jpg",
+    "./images/RR3001-3.jpg"
+  ],
+  "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys."
+}
+{
+  "sku": "RR3003",
+  "name": "Kids Baba Suit",
+  "category": "Kids'",
+  "price": 699,
+  "mrp": 1199,
+  "isNew": true,
+  "sizes": ["1-2Y", "2-3Y", "4-5Y"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR3003-1.jpg",
+    "./images/RR3003-2.jpg",
+    "./images/RR3003-3.jpg"
+  ],
+  "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids."
+}
+{
+  "sku": "RR2004",
+  "name": "3 Pcs Kurti Set",
+  "category": "Ladies'",
+  "price": 1499,
+  "mrp": 2499,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR2004-1.jpg",
+    "./images/RR2004-2.jpg",
+    "./images/RR2004-3.jpg"
+  ],
+  "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta."
+}
+{
+  "sku": "RR1004",
+  "name": "Oversized Cotton T-Shirt",
+  "category": "Men's",
+  "price": 649,
+  "mrp": 1099,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR1004-1.jpg",
+    "./images/RR1004-2.jpg",
+    "./images/RR1004-3.jpg"
+  ],
+  "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck."
+}
+{
+  "sku": "RR1005",
+  "name": "Printed Oversized T-Shirt",
+  "category": "Men's",
+  "price": 749,
+  "mrp": 1299,
+  "isNew": true,
+  "sizes": ["S", "M", "L", "XL"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR1005-1.jpg",
+    "./images/RR1005-2.jpg",
+    "./images/RR1005-3.jpg"
+  ],
+  "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders."
+}
+{
+  "sku": "RR1006",
+  "name": "Cargo Trousers",
+  "category": "Men's",
+  "price": 1199,
+  "mrp": 1899,
+  "isNew": true,
+  "sizes": ["28", "30", "32", "34"],
+  "views": ["Model", "Front", "Detail"],
+  "images": [
+    "./images/RR1006-1.jpg",
+    "./images/RR1006-2.jpg",
+    "./images/RR1006-3.jpg"
+  ],
+  "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching."
+}
 ]
