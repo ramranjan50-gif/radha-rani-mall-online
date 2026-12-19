@@ -494,12 +494,24 @@
       return list;
     }
 
+    function handleImgError(imgEl, fallbackSrc) {
+      if (!imgEl || imgEl.dataset.retried === "1") {
+        if (imgEl) imgEl.alt = "Image unavailable";
+        return;
+      }
+      imgEl.dataset.retried = "1";
+      if (fallbackSrc) {
+        imgEl.src = fallbackSrc;
+      }
+    }
+
     function photoSlotHTML(product, compact = false, imgIdx = 0) {
       const imgs = getProductImages(product);
       const src = imgs[imgIdx] || imgs[0] || "";
+      const fallback = imgs[0] || "";
       const fitClass = compact ? "object-cover" : "object-contain p-1 sm:p-3";
-      return `<img src="${src}" alt="${product.name}" loading="lazy" decoding="async" draggable="false"
-        onerror="this.onerror=null;this.style.opacity='0.25';"
+      return `<img src="${src}" alt="${product.name}" loading="eager" decoding="async" draggable="false"
+        onerror="handleImgError(this, '${fallback}')"
         class="w-full h-full ${fitClass} bg-white select-none" />`;
     }
 
