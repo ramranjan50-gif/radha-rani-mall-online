@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.radharanimall.store.twa",
+      "sha256_cert_fingerprints": [
+        "90:A0:DD:8F:39:C7:DB:EE:FB:EA:9A:36:42:B2:1B:84:B9:21:B1:8C:7D:97:74:14:C4:F9:D0:E2:61:73:3F:BF"
+      ]
+    }
+  }
+]
