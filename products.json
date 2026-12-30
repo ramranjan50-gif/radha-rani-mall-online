@@ -1,11 +1,11 @@
 [
   {
-    "sku": "RR1001",
+    "sku": "RR11001",
     "name": "Royal Cotton Formal Shirt",
     "category": "Men's",
     "price": 799,
     "mrp": 1299,
-    "isNew": false,
+    "isNew": true,
     "sizes": [
       "S",
       "M",
@@ -23,7 +23,9 @@
       "./images/RR1001-3.jpg"
     ],
     "description": "100% combed cotton formal shirt with structured collar and button placket.",
-    "image": "./images/RR1001-1.jpg"
+    "image": "./images/RR1001-1.jpg",
+    "id": "RR11001",
+    "inStock": true
   },
   {
     "sku": "RR1002",
