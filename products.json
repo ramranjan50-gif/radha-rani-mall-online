@@ -51,7 +51,8 @@
       "./images/RR1002-3.jpg"
     ],
     "description": "Art silk blend festive kurta with subtle zari placket.",
-    "image": "./images/RR1002-1.jpg"
+    "image": "./images/RR1002-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR1003",
@@ -77,7 +78,8 @@
       "./images/RR1003-3.jpg"
     ],
     "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching.",
-    "image": "./images/RR1003-1.jpg"
+    "image": "./images/RR1003-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR1004",
@@ -103,7 +105,8 @@
       "./images/RR1004-3.jpg"
     ],
     "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck.",
-    "image": "./images/RR1004-1.jpg"
+    "image": "./images/RR1004-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR1005",
@@ -129,7 +132,8 @@
       "./images/RR1005-3.jpg"
     ],
     "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders.",
-    "image": "./images/RR1005-1.jpg"
+    "image": "./images/RR1005-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR1006",
@@ -155,7 +159,8 @@
       "./images/RR1006-3.jpg"
     ],
     "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching.",
-    "image": "./images/RR1006-1.jpg"
+    "image": "./images/RR1006-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR2001",
@@ -178,7 +183,8 @@
       "./images/RR2001-3.jpg"
     ],
     "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu.",
-    "image": "./images/RR2001-1.jpg"
+    "image": "./images/RR2001-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR2002",
@@ -204,7 +210,8 @@
       "./images/RR2002-3.jpg"
     ],
     "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta.",
-    "image": "./images/RR2002-1.jpg"
+    "image": "./images/RR2002-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR2003",
@@ -230,7 +237,8 @@
       "./images/RR2003-3.jpg"
     ],
     "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta.",
-    "image": "./images/RR2003-1.jpg"
+    "image": "./images/RR2003-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR2004",
@@ -256,7 +264,8 @@
       "./images/RR2004-3.jpg"
     ],
     "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta.",
-    "image": "./images/RR2004-1.jpg"
+    "image": "./images/RR2004-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR3001",
@@ -282,7 +291,8 @@
       "./images/RR3001-3.jpg"
     ],
     "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys.",
-    "image": "./images/RR3001-1.jpg"
+    "image": "./images/RR3001-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR3002",
@@ -308,7 +318,8 @@
       "./images/RR3002-3.jpg"
     ],
     "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt.",
-    "image": "./images/RR3002-1.jpg"
+    "image": "./images/RR3002-1.jpg",
+    "inStock": false
   },
   {
     "sku": "RR3003",
@@ -333,6 +344,7 @@
       "./images/RR3003-3.jpg"
     ],
     "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids.",
-    "image": "./images/RR3003-1.jpg"
+    "image": "./images/RR3003-1.jpg",
+    "inStock": false
   }
 ]
