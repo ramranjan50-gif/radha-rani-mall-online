@@ -22,6 +22,7 @@
     };
   </script>
   <style>
+    * { -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -51,13 +52,22 @@
       background-size: 200% 100%;
       animation: shimmer 1.3s infinite linear;
     }
-    * { -webkit-tap-highlight-color: transparent; }
+    /* Ensure stock badge is always clearly visible on mobile & desktop */
+    .stock-badge {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      visibility: visible !important;
+      opacity: 1 !important;
+      z-index: 10;
+      white-space: nowrap;
+    }
   </style>
 </head>
-<body class="bg-cream text-navy font-sans antialiased pb-28">
+<body class="bg-cream text-navy font-sans antialiased pb-32">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[140] hidden items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xl border border-gold/70 whitespace-nowrap">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[160] hidden items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xl border border-gold/70 whitespace-nowrap">
     <span class="text-gold">✓</span>
     <span id="toastText">Updated</span>
   </div>
@@ -68,13 +78,19 @@
       <button type="button" onclick="resetFilters()" class="flex items-center gap-2 min-w-0 text-left active:scale-95 transition">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-gold-light to-gold-dark text-maroon-dark flex items-center justify-center font-black text-sm shrink-0 border border-white/40">RR</div>
         <div class="min-w-0">
-          <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight leading-tight truncate">Radha Rani Mall</h1>
+          <h1 class="text-[14px] sm:text-lg font-extrabold tracking-tight leading-tight truncate">Radha Rani Mall</h1>
           <p class="text-[10px] sm:text-xs text-gold-light font-medium truncate">Mehandia, Bihar • Family Garments</p>
         </div>
       </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" aria-label="Wishlist" class="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40 active:scale-95 transition">
+        <!-- Customer Login / Profile Button -->
+        <button id="headerLoginBtn" type="button" onclick="openLoginModal()" aria-label="Customer Login" class="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-bold text-white border border-gold/40 active:scale-95 transition max-w-[110px] sm:max-w-[150px]">
+          <span>👤</span>
+          <span id="headerLoginText" class="truncate">Login</span>
+        </button>
+
+        <button id="headerWishlistBtn" type="button" onclick="toggleWishlistView()" aria-label="Wishlist" class="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white border border-gold/40 active:scale-95 transition">
           <span id="headerHeartIcon">♡</span>
           <span class="hidden sm:inline">Wishlist</span>
           <span id="headerWishlistBadge" class="bg-navy text-gold-light text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
@@ -189,7 +205,7 @@
     </div>
   </footer>
 
-  <!-- Floating Cart Bar (Position preserved) -->
+  <!-- Floating Cart Bar -->
   <div class="fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto">
     <button type="button" onclick="openCart()" class="w-full rounded-2xl bg-navy text-white px-3.5 py-2.5 shadow-2xl border border-gold/80 flex items-center justify-between active:scale-[0.99] transition">
       <div class="flex items-center gap-2.5">
@@ -203,7 +219,7 @@
     </button>
   </div>
 
-  <!-- Floating Live WhatsApp Chat Button (Position preserved) -->
+  <!-- Floating Live WhatsApp Chat Button -->
   <a
     href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai%20(size%2C%20stock%20ya%20school%20uniform)."
     target="_blank"
@@ -217,6 +233,38 @@
     </span>
     <span>WhatsApp Chat</span>
   </a>
+
+  <!-- Customer Login / Profile Modal -->
+  <div id="loginModalBackdrop" class="fixed inset-0 z-[150] hidden bg-black/60 flex items-center justify-center p-4" onclick="closeLoginModal()">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-2 border-gold">
+      <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b border-gold/60">
+        <div>
+          <h3 class="font-extrabold text-base">Customer Login / Profile</h3>
+          <p class="text-[11px] text-gold-light">Apni details save karein fast WhatsApp order ke liye</p>
+        </div>
+        <button type="button" onclick="closeLoginModal()" aria-label="Close Login" class="w-8 h-8 rounded-full bg-white/10">✕</button>
+      </div>
+      <form onsubmit="submitCustomerLogin(event)" class="p-4 space-y-3 bg-cream text-xs sm:text-sm">
+        <div class="space-y-1">
+          <label for="loginName" class="block text-xs font-bold text-navy">Full Name *</label>
+          <input id="loginName" type="text" required autocomplete="name" placeholder="Jaise: Rahul Kumar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+        </div>
+        <div class="space-y-1">
+          <label for="loginPhone" class="block text-xs font-bold text-navy">Mobile Number (10 digits) *</label>
+          <input id="loginPhone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="Jaise: 9876543210" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+        </div>
+        <div class="space-y-1">
+          <label for="loginAddress" class="block text-xs font-bold text-navy">Full Address (Delivery ke liye)</label>
+          <textarea id="loginAddress" rows="3" placeholder="Gaon / Mohalla, Post, Landmark, Mehandia, Bihar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="submit" class="flex-1 rounded-xl bg-navy hover:bg-maroon text-white font-bold py-2.5 text-xs sm:text-sm active:scale-95 transition">Save &amp; Login</button>
+          <button id="logoutBtn" type="button" onclick="logoutCustomer()" class="hidden rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-600 font-bold px-4 py-2.5 text-xs sm:text-sm">Logout</button>
+        </div>
+        <p class="text-[10px] text-gray-500 text-center">Aapki details is phone/browser me securely save rahengi aur Cart checkout me automatically fill ho jayengi.</p>
+      </form>
+    </div>
+  </div>
 
   <!-- App Download Modal -->
   <div id="appDownloadBackdrop" class="fixed inset-0 z-[110] hidden bg-black/60 flex items-center justify-center p-4" onclick="closeAppDownloadModal()">
@@ -289,6 +337,10 @@
         </div>
       </div>
       <div id="checkoutFormSection" class="hidden bg-white rounded-2xl p-3.5 border border-gray-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-navy">Customer Details</span>
+          <button type="button" onclick="openLoginModal()" class="text-[11px] font-bold text-maroon underline">Edit Profile</button>
+        </div>
         <input id="custName" type="text" autocomplete="name" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Phone Number (10 digits) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <div class="grid grid-cols-2 gap-2">
@@ -360,6 +412,9 @@
 
         <div class="lg:col-span-5 bg-white rounded-3xl border border-gray-200 p-4 sm:p-5 space-y-4 shadow-sm lg:sticky lg:top-20">
           <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="modalStockBadge" class="stock-badge rounded-full px-2.5 py-0.5 text-[10px] font-extrabold bg-emerald-600 text-white">In Stock</span>
+            </div>
             <h2 id="modalTitle" class="text-lg sm:text-2xl font-extrabold text-navy leading-snug"></h2>
             <div class="flex items-baseline gap-2.5">
               <span id="modalPrice" class="text-2xl font-extrabold text-maroon"></span>
@@ -584,15 +639,33 @@
     }
 
     function saveCustomerInfo() {
+      const name = document.getElementById("custName")?.value.trim() || "";
+      const phone = document.getElementById("custPhone")?.value.trim() || "";
+      const address = document.getElementById("custAddress")?.value.trim() || "";
       try {
         localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify({
-          name: document.getElementById("custName")?.value.trim() || "",
-          phone: document.getElementById("custPhone")?.value.trim() || "",
-          address: document.getElementById("custAddress")?.value.trim() || "",
+          name,
+          phone,
+          address,
           deliveryMode,
           paymentMode
         }));
       } catch (_) {}
+      updateHeaderLoginUI(name);
+    }
+
+    function updateHeaderLoginUI(name) {
+      const label = document.getElementById("headerLoginText");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (!label) return;
+      if (name) {
+        const firstName = name.split(/\s+/)[0];
+        label.textContent = firstName;
+        if (logoutBtn) logoutBtn.classList.remove("hidden");
+      } else {
+        label.textContent = "Login";
+        if (logoutBtn) logoutBtn.classList.add("hidden");
+      }
     }
 
     function restoreCustomerInfo() {
@@ -604,7 +677,55 @@
         if (data.address) document.getElementById("custAddress").value = data.address;
         if (data.deliveryMode) setDeliveryMode(data.deliveryMode, false);
         if (data.paymentMode) setPaymentMode(data.paymentMode, false);
+        updateHeaderLoginUI(data.name || "");
       } catch (_) {}
+    }
+
+    function openLoginModal() {
+      const name = document.getElementById("custName")?.value.trim() || "";
+      const phone = document.getElementById("custPhone")?.value.trim() || "";
+      const address = document.getElementById("custAddress")?.value.trim() || "";
+      document.getElementById("loginName").value = name;
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginAddress").value = address;
+      updateHeaderLoginUI(name);
+      document.getElementById("loginModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModalBackdrop").classList.add("hidden");
+    }
+
+    function submitCustomerLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("loginName").value.trim();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const address = document.getElementById("loginAddress").value.trim();
+      if (!name || !/^[0-9]{10}$/.test(phone)) {
+        showToast("Sahi Name aur 10-digit Mobile Number daalein");
+        return;
+      }
+      document.getElementById("custName").value = name;
+      document.getElementById("custPhone").value = phone;
+      document.getElementById("custAddress").value = address;
+      saveCustomerInfo();
+      updateReceiptPreview();
+      closeLoginModal();
+      showToast(`Welcome, ${name.split(/\s+/)[0]}!`);
+    }
+
+    function logoutCustomer() {
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("loginName").value = "";
+      document.getElementById("loginPhone").value = "";
+      document.getElementById("loginAddress").value = "";
+      try { localStorage.removeItem(STORAGE_KEY_CUSTOMER); } catch (_) {}
+      updateHeaderLoginUI("");
+      updateReceiptPreview();
+      closeLoginModal();
+      showToast("Logged out");
     }
 
     function loadSavedState() {
@@ -655,6 +776,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
+      closeLoginModal();
       closeCart();
       closeSizeChart();
       closeAppDownloadModal();
@@ -752,17 +874,20 @@
           <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col hover:border-gold active:scale-[0.99] transition">
             <div class="relative aspect-[3/4] bg-white overflow-hidden">
               <div class="w-full h-full ${inStock ? "" : "opacity-60"}">${photoSlotHTML(p, true, 0)}</div>
-              <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
-              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
-              <span class="absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow ${inStock ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}">${inStock ? "In Stock" : "Out of Stock"}</span>
-              <button type="button" onclick="toggleWishlist('${p.sku}', event)" aria-label="Toggle wishlist" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
+              <span class="absolute top-1.5 left-1.5 z-10 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
+              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 z-10 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
+              <span class="stock-badge absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow ${inStock ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}">${inStock ? "In Stock" : "Out of Stock"}</span>
+              <button type="button" onclick="toggleWishlist('${p.sku}', event)" aria-label="Toggle wishlist" class="absolute bottom-1.5 left-1.5 z-10 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
             </div>
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
               <div class="space-y-1">
                 <h3 class="font-bold text-[11px] sm:text-sm text-navy line-clamp-2 min-h-[2rem] leading-snug">${p.name}</h3>
-                <div class="flex items-baseline gap-1.5">
-                  <span class="text-sm sm:text-base font-extrabold text-maroon">₹${p.price}</span>
-                  ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ""}
+                <div class="flex items-center justify-between gap-1 flex-wrap">
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-sm sm:text-base font-extrabold text-maroon">₹${p.price}</span>
+                    ${p.mrp > p.price ? `<span class="text-[10px] text-gray-400 line-through">₹${p.mrp}</span>` : ""}
+                  </div>
+                  <span class="text-[9px] font-extrabold ${inStock ? "text-emerald-700" : "text-red-600"}">${inStock ? "● In Stock" : "● Out of Stock"}</span>
                 </div>
                 <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
               </div>
@@ -809,12 +934,14 @@
       const related = [...sameCat, ...others].slice(0, 4);
       document.getElementById("relatedProductsGrid").innerHTML = related.map(p => {
         const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        const inStock = p.inStock !== false;
         return `
           <article onclick="openProductModal('${p.sku}', 0, true)" class="cursor-pointer bg-cream rounded-2xl border border-gray-200 overflow-hidden flex flex-col hover:border-gold transition">
             <div class="relative aspect-[3/4] bg-white overflow-hidden">
               ${photoSlotHTML(p, true, 0)}
-              <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
-              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
+              <span class="absolute top-1.5 left-1.5 z-10 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
+              ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 z-10 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
+              <span class="stock-badge absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow ${inStock ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}">${inStock ? "In Stock" : "Out of Stock"}</span>
             </div>
             <div class="p-2 space-y-1">
               <h4 class="font-bold text-[11px] text-navy line-clamp-2">${p.name}</h4>
@@ -891,9 +1018,13 @@
 
       const imgs = getProductImages(p);
       const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      const inStock = p.inStock !== false;
       document.getElementById("modalSkuBadge").textContent = p.sku;
       document.getElementById("modalCategoryBadge").textContent = p.category || "";
       document.getElementById("modalTitle").textContent = p.name;
+      const stockEl = document.getElementById("modalStockBadge");
+      stockEl.textContent = inStock ? "In Stock" : "Out of Stock";
+      stockEl.className = `stock-badge rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white ${inStock ? "bg-emerald-600" : "bg-red-600"}`;
       document.getElementById("modalPrice").textContent = `₹${p.price}`;
       document.getElementById("modalMrp").textContent = p.mrp > p.price ? `₹${p.mrp}` : "";
       document.getElementById("modalDiscountBadge").textContent = disc > 0 ? `${disc}% OFF` : "";
@@ -942,7 +1073,7 @@
       pushedProductHistory = false;
       hideProductViewDom();
     }
-    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } }
+    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } else { showToast("Yeh item Out of Stock hai"); } }
     function shareModalProduct() {
       const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
       const text = `${p.name} (${p.sku}) x${modalQty} - ₹${p.price * modalQty} | Radha Rani Mall, Mehandia`;
