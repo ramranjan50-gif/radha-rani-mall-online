@@ -1,5 +1,30 @@
 [
   {
+    "sku": "RR11003",
+    "id": "RR11003",
+    "name": "shirt",
+    "category": "Men's",
+    "price": 299,
+    "mrp": 449,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "inStock": true,
+    "isNew": false,
+    "images": [
+      "images/RR11003-1.jpg",
+      "images/RR11003-2.jpg",
+      "images/RR11003-3.jpg",
+      "images/RR11003-4.jpg",
+      "images/RR11003-5.jpg"
+    ],
+    "image": "images/RR11003-1.jpg",
+    "description": "hsafhjgfyf"
+  },
+  {
     "sku": "RR11001",
     "name": "Royal Cotton Formal Shirt",
     "category": "Men's",
