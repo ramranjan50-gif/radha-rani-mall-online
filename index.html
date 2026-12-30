@@ -532,6 +532,7 @@
         price,
         mrp: mrp >= price ? mrp : price,
         isNew: Boolean(raw.isNew),
+        inStock: raw.inStock !== false,
         sizes,
         description: String(raw.description || "Available at Radha Rani Mall, Mehandia showroom."),
         image: raw.image || "",
@@ -544,6 +545,10 @@
       document.getElementById("loadErrorState").classList.add("hidden");
       renderSkeletons();
       try {
+        const isBlobPreview = window.location.protocol === "blob:" || window.location.protocol === "file:";
+        if (isBlobPreview) {
+          throw new Error("Preview environment detected");
+        }
         const res = await fetch(`products.json?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -552,6 +557,17 @@
         renderProducts();
         renderRecentlyViewed();
       } catch (err) {
+        if (window.location.protocol === "blob:" || window.location.protocol === "file:") {
+          PRODUCTS = [
+            { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: true, inStock: true, sizes: ["S","M","L","XL"], description: "Premium cotton formal shirt.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1001", images: [] },
+            { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, inStock: false, sizes: ["S","M","L","XL"], description: "Festive silk blend kurta.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1002", images: [] },
+            { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 2999, isNew: true, inStock: true, sizes: ["Free"], description: "Traditional Banarasi saree.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR2001", images: [] },
+            { sku: "RR4001", name: "School Uniform Set", category: "School Uniforms", price: 650, mrp: 850, isNew: false, inStock: true, sizes: ["24","26","28","30"], description: "Regular fit school uniform.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR4001", images: [] }
+          ].map(normalizeProduct);
+          renderProducts();
+          renderRecentlyViewed();
+          return;
+        }
         console.error("Failed to load products.json:", err);
         document.getElementById("productGrid").innerHTML = "";
         document.getElementById("productCount").textContent = "0 items";
@@ -731,12 +747,14 @@
       document.getElementById("productGrid").innerHTML = list.map(p => {
         const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
         const activeSize = getCardSize(p);
+        const inStock = p.inStock !== false;
         return `
           <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col hover:border-gold active:scale-[0.99] transition">
             <div class="relative aspect-[3/4] bg-white overflow-hidden">
-              ${photoSlotHTML(p, true, 0)}
+              <div class="w-full h-full ${inStock ? "" : "opacity-60"}">${photoSlotHTML(p, true, 0)}</div>
               <span class="absolute top-1.5 left-1.5 rounded bg-navy/90 text-gold-light px-1.5 py-0.5 text-[9px] font-mono font-bold">${p.sku}</span>
               ${disc > 0 ? `<span class="absolute top-1.5 right-1.5 rounded bg-maroon text-white px-1.5 py-0.5 text-[9px] font-bold">${disc}% OFF</span>` : ""}
+              <span class="absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow ${inStock ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}">${inStock ? "In Stock" : "Out of Stock"}</span>
               <button type="button" onclick="toggleWishlist('${p.sku}', event)" aria-label="Toggle wishlist" class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-white/95 text-navy text-xs font-bold shadow">${isWishlisted(p.sku) ? "♥" : "♡"}</button>
             </div>
             <div class="p-2 flex-1 flex flex-col justify-between gap-1.5">
@@ -748,7 +766,7 @@
                 </div>
                 <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
               </div>
-              <button type="button" onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg bg-navy hover:bg-maroon text-white text-[11px] font-bold py-1.5 active:scale-95 transition">+ Add</button>
+              <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>
             </div>
           </article>`;
       }).join("");
