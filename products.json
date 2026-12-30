@@ -346,31 +346,5 @@
     "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt.",
     "image": "./images/RR3002-1.jpg",
     "inStock": false
-  },
-  {
-    "sku": "RR3003",
-    "name": "Kids Baba Suit",
-    "category": "Kids'",
-    "price": 699,
-    "mrp": 1199,
-    "isNew": true,
-    "sizes": [
-      "1-2Y",
-      "2-3Y",
-      "4-5Y"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR3003-1.jpg",
-      "./images/RR3003-2.jpg",
-      "./images/RR3003-3.jpg"
-    ],
-    "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids.",
-    "image": "./images/RR3003-1.jpg",
-    "inStock": false
   }
 ]
