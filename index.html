@@ -147,9 +147,9 @@
           <option value="offers">Offers</option>
         </select>
       </div>
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <div id="categoryPills" class="flex items-center gap-1.5 shrink-0"></div>
-        <span class="h-4 w-px bg-gray-300 mx-0.5 shrink-0"></span>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="categoryPills" class="flex items-center gap-2 shrink-0"></div>
+        <span class="h-8 w-px bg-gray-300 mx-0.5 shrink-0"></span>
         <div id="pricePills" class="flex items-center gap-1.5 shrink-0"></div>
       </div>
     </div>
@@ -498,13 +498,17 @@
 
   <script>
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
+    let CATEGORY_ICON_SIZE = 44;
+    let CUSTOM_CATEGORY_ICONS = {};
+
     const CATEGORY_ICONS = {
-      "All": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>`,
-      "Men's": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M12 3l4 2-2 4 2 12H8l2-12-2-4 4-2z"/></svg>`,
-      "Ladies'": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M12 3a2.5 2.5 0 110 5 2.5 2.5 0 010-5zm-1 6h2l5 12H6l5-12z"/></svg>`,
-      "Kids'": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2H6z"/></svg>`,
-      "School Uniforms": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M6 4l4 2 2 3 2-3 4-2 2 5-3 2v9H7v-9L4 9l2-5z"/></svg>`
+      "All": `<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>`,
+      "Men's": `<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true"><path d="M12 3l4 2-2 4 2 12H8l2-12-2-4 4-2z"/></svg>`,
+      "Ladies'": `<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true"><path d="M12 3a2.5 2.5 0 110 5 2.5 2.5 0 010-5zm-1 6h2l5 12H6l5-12z"/></svg>`,
+      "Kids'": `<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2H6z"/></svg>`,
+      "School Uniforms": `<svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true"><path d="M6 4l4 2 2 3 2-3 4-2 2 5-3 2v9H7v-9L4 9l2-5z"/></svg>`
     };
+
     const PRICE_FILTERS = [
       { id: "all", label: "All Price", check: () => true },
       { id: "under999", label: "Under ₹999", check: (p) => p.price < 1000 },
@@ -542,6 +546,25 @@
         .replace(/^(?:\.\/|\/)+/, "")
         .replace(/^(?:images\/)+/i, "");
       return cleaned ? `/images/${cleaned}` : "";
+    }
+
+    function fallbackCategoryIcon(imgEl, cat, active) {
+      const wrap = imgEl?.parentElement;
+      if (!wrap) return;
+      wrap.innerHTML = `<span class="w-full h-full inline-flex items-center justify-center ${active ? "bg-gold text-navy-dark" : "bg-maroon-soft text-maroon"}">${CATEGORY_ICONS[cat] || CATEGORY_ICONS["All"]}</span>`;
+    }
+
+    async function loadStoreConfigForCatalog() {
+      try {
+        const res = await fetch(`store-config.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg && typeof cfg === "object") {
+          if (cfg.categoryIconSize) CATEGORY_ICON_SIZE = Math.max(24, Math.min(72, Number(cfg.categoryIconSize) || 44));
+          if (cfg.categoryIcons && typeof cfg.categoryIcons === "object") CUSTOM_CATEGORY_ICONS = cfg.categoryIcons;
+          renderCategoryPills();
+        }
+      } catch (_) {}
     }
 
     function getProductImages(p) {
@@ -835,36 +858,47 @@
     }
 
     function getCategoryThumbHTML(cat, active) {
-      const match = PRODUCTS.find(p => p.category === cat && getProductImages(p).length);
-      const src = match ? getProductImages(match)[0] : "";
-      const fallbackSvg = CATEGORY_ICONS[cat] || CATEGORY_ICONS["All"];
+      const customRaw = CUSTOM_CATEGORY_ICONS?.[cat];
+      const customSrc = customRaw ? normalizeImagePath(customRaw) : "";
+      const match = !customSrc ? PRODUCTS.find(p => p.category === cat && getProductImages(p).length) : null;
+      const src = customSrc || (match ? getProductImages(match)[0] : "");
+      const size = CATEGORY_ICON_SIZE;
+      const encodedCat = encodeURIComponent(cat);
 
       if (!src) {
-        return `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${active ? "bg-gold text-navy-dark" : "bg-maroon-soft text-maroon"}">${fallbackSvg}</span>`;
+        return `
+          <span class="rounded-2xl overflow-hidden inline-flex items-center justify-center shrink-0 border ${active ? "border-gold bg-gold text-navy-dark" : "border-gray-200 bg-maroon-soft text-maroon"}" style="width:${size}px;height:${size}px;">
+            ${CATEGORY_ICONS[cat] || CATEGORY_ICONS["All"]}
+          </span>
+        `;
       }
 
       return `
-        <span class="relative w-5 h-5 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 border ${active ? "border-gold bg-white" : "border-gray-200 bg-white"}">
+        <span class="rounded-2xl overflow-hidden inline-flex items-center justify-center shrink-0 border ${active ? "border-gold bg-white" : "border-gray-200 bg-white"}" style="width:${size}px;height:${size}px;">
           <img src="${src}" alt="${cat}" loading="lazy"
-            onerror="this.parentElement.innerHTML='<span class=\\'w-full h-full inline-flex items-center justify-center ${active ? "bg-gold text-navy-dark" : "bg-maroon-soft text-maroon"}\\'>${fallbackSvg.replace(/'/g, "\\'")}</span>'"
+            onerror="fallbackCategoryIcon(this, decodeURIComponent('${encodedCat}'), ${Boolean(active)})"
             class="w-full h-full object-cover" />
         </span>
       `;
     }
 
     function renderCategoryPills() {
-      document.getElementById("categoryPills").innerHTML = CATEGORIES.map(cat => {
+      const catWrap = document.getElementById("categoryPills");
+      if (!catWrap) return;
+
+      catWrap.innerHTML = CATEGORIES.map(cat => {
         const active = !wishlistOnly && cat === activeCategory;
         const safeCat = cat.replace(/'/g, "\\'");
         return `
           <button type="button"
             onclick="wishlistOnly=false;activeCategory='${safeCat}';renderCategoryPills();renderProducts();"
-            class="shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] sm:text-xs font-bold border transition ${active ? "bg-maroon text-white border-maroon shadow-sm" : "bg-white text-navy border-gray-300"}">
+            class="shrink-0 flex flex-col items-center justify-center gap-1 rounded-2xl px-2.5 py-1.5 min-w-[68px] border transition ${active ? "bg-maroon text-white border-gold shadow-sm" : "bg-white text-navy border-gray-200 hover:border-gold"}">
             ${getCategoryThumbHTML(cat, active)}
-            <span>${cat}</span>
+            <span class="text-[10px] sm:text-[11px] font-bold leading-tight text-center whitespace-nowrap">${cat}</span>
           </button>
         `;
       }).join("");
+
       document.getElementById("pricePills").innerHTML = PRICE_FILTERS.map(pf => {
         const active = activePriceFilter === pf.id;
         return `<button type="button" onclick="activePriceFilter='${pf.id}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] sm:text-xs font-bold border transition ${active ? "bg-navy text-gold-light border-navy" : "bg-white text-gray-700 border-gray-300"}">${pf.label}</button>`;
@@ -1240,6 +1274,7 @@
     renderHero();
     renderCategoryPills();
     updateCartUI();
+    loadStoreConfigForCatalog();
     loadProductsFromJson();
   </script>
 </body>
