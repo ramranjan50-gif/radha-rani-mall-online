@@ -498,6 +498,13 @@
 
   <script>
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
+    const CATEGORY_ICONS = {
+      "All": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>`,
+      "Men's": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M12 3l4 2-2 4 2 12H8l2-12-2-4 4-2z"/></svg>`,
+      "Ladies'": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M12 3a2.5 2.5 0 110 5 2.5 2.5 0 010-5zm-1 6h2l5 12H6l5-12z"/></svg>`,
+      "Kids'": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2H6z"/></svg>`,
+      "School Uniforms": `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true"><path d="M6 4l4 2 2 3 2-3 4-2 2 5-3 2v9H7v-9L4 9l2-5z"/></svg>`
+    };
     const PRICE_FILTERS = [
       { id: "all", label: "All Price", check: () => true },
       { id: "under999", label: "Under ₹999", check: (p) => p.price < 1000 },
@@ -613,6 +620,7 @@
         const data = await res.json();
         const arr = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
         PRODUCTS = arr.map(normalizeProduct).filter(p => p.sku);
+        renderCategoryPills();
         renderProducts();
         renderRecentlyViewed();
       } catch (err) {
@@ -623,6 +631,7 @@
             { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 2999, isNew: true, inStock: true, sizes: ["Free"], description: "Traditional Banarasi saree.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR2001", images: [] },
             { sku: "RR4001", name: "School Uniform Set", category: "School Uniforms", price: 650, mrp: 850, isNew: false, inStock: true, sizes: ["24","26","28","30"], description: "Regular fit school uniform.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR4001", images: [] }
           ].map(normalizeProduct);
+          renderCategoryPills();
           renderProducts();
           renderRecentlyViewed();
           return;
@@ -825,10 +834,36 @@
       renderProducts();
     }
 
+    function getCategoryThumbHTML(cat, active) {
+      const match = PRODUCTS.find(p => p.category === cat && getProductImages(p).length);
+      const src = match ? getProductImages(match)[0] : "";
+      const fallbackSvg = CATEGORY_ICONS[cat] || CATEGORY_ICONS["All"];
+
+      if (!src) {
+        return `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 ${active ? "bg-gold text-navy-dark" : "bg-maroon-soft text-maroon"}">${fallbackSvg}</span>`;
+      }
+
+      return `
+        <span class="relative w-5 h-5 rounded-full overflow-hidden inline-flex items-center justify-center shrink-0 border ${active ? "border-gold bg-white" : "border-gray-200 bg-white"}">
+          <img src="${src}" alt="${cat}" loading="lazy"
+            onerror="this.parentElement.innerHTML='<span class=\\'w-full h-full inline-flex items-center justify-center ${active ? "bg-gold text-navy-dark" : "bg-maroon-soft text-maroon"}\\'>${fallbackSvg.replace(/'/g, "\\'")}</span>'"
+            class="w-full h-full object-cover" />
+        </span>
+      `;
+    }
+
     function renderCategoryPills() {
       document.getElementById("categoryPills").innerHTML = CATEGORIES.map(cat => {
         const active = !wishlistOnly && cat === activeCategory;
-        return `<button type="button" onclick="wishlistOnly=false;activeCategory='${cat.replace(/'/g,"\\'")}';renderCategoryPills();renderProducts();" class="shrink-0 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold border transition ${active ? "bg-maroon text-white border-maroon shadow-sm" : "bg-white text-navy border-gray-300"}">${cat}</button>`;
+        const safeCat = cat.replace(/'/g, "\\'");
+        return `
+          <button type="button"
+            onclick="wishlistOnly=false;activeCategory='${safeCat}';renderCategoryPills();renderProducts();"
+            class="shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] sm:text-xs font-bold border transition ${active ? "bg-maroon text-white border-maroon shadow-sm" : "bg-white text-navy border-gray-300"}">
+            ${getCategoryThumbHTML(cat, active)}
+            <span>${cat}</span>
+          </button>
+        `;
       }).join("");
       document.getElementById("pricePills").innerHTML = PRICE_FILTERS.map(pf => {
         const active = activePriceFilter === pf.id;
