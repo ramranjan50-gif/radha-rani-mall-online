@@ -28,7 +28,7 @@
     "inStock": true
   },
   {
-    "sku": "RR1002",
+    "sku": "RR11002",
     "name": "Festive Silk Blend Kurta",
     "category": "Men's",
     "price": 1199,
@@ -52,7 +52,8 @@
     ],
     "description": "Art silk blend festive kurta with subtle zari placket.",
     "image": "./images/RR1002-1.jpg",
-    "inStock": false
+    "inStock": false,
+    "id": "RR11002"
   },
   {
     "sku": "RR1003",
