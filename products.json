@@ -6,14 +6,24 @@
     "price": 799,
     "mrp": 1299,
     "isNew": false,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Front", "Detail", "Fit"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Front",
+      "Detail",
+      "Fit"
+    ],
     "images": [
       "./images/RR1001-1.jpg",
       "./images/RR1001-2.jpg",
       "./images/RR1001-3.jpg"
     ],
-    "description": "100% combed cotton formal shirt with structured collar and button placket."
+    "description": "100% combed cotton formal shirt with structured collar and button placket.",
+    "image": "./images/RR1001-1.jpg"
   },
   {
     "sku": "RR1002",
@@ -22,14 +32,24 @@
     "price": 1199,
     "mrp": 1899,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Front", "Detail", "Fit"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Front",
+      "Detail",
+      "Fit"
+    ],
     "images": [
       "./images/RR1002-1.jpg",
       "./images/RR1002-2.jpg",
       "./images/RR1002-3.jpg"
     ],
-    "description": "Art silk blend festive kurta with subtle zari placket."
+    "description": "Art silk blend festive kurta with subtle zari placket.",
+    "image": "./images/RR1002-1.jpg"
   },
   {
     "sku": "RR1003",
@@ -38,14 +58,24 @@
     "price": 1099,
     "mrp": 1699,
     "isNew": false,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR1003-1.jpg",
       "./images/RR1003-2.jpg",
       "./images/RR1003-3.jpg"
     ],
-    "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching."
+    "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching.",
+    "image": "./images/RR1003-1.jpg"
   },
   {
     "sku": "RR1004",
@@ -54,14 +84,24 @@
     "price": 649,
     "mrp": 1099,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR1004-1.jpg",
       "./images/RR1004-2.jpg",
       "./images/RR1004-3.jpg"
     ],
-    "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck."
+    "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck.",
+    "image": "./images/RR1004-1.jpg"
   },
   {
     "sku": "RR1005",
@@ -70,14 +110,24 @@
     "price": 749,
     "mrp": 1299,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR1005-1.jpg",
       "./images/RR1005-2.jpg",
       "./images/RR1005-3.jpg"
     ],
-    "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders."
+    "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders.",
+    "image": "./images/RR1005-1.jpg"
   },
   {
     "sku": "RR1006",
@@ -86,14 +136,24 @@
     "price": 1199,
     "mrp": 1899,
     "isNew": true,
-    "sizes": ["28", "30", "32", "34"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "28",
+      "30",
+      "32",
+      "34"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR1006-1.jpg",
       "./images/RR1006-2.jpg",
       "./images/RR1006-3.jpg"
     ],
-    "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching."
+    "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching.",
+    "image": "./images/RR1006-1.jpg"
   },
   {
     "sku": "RR2001",
@@ -102,14 +162,21 @@
     "price": 1899,
     "mrp": 3299,
     "isNew": true,
-    "sizes": ["Free"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "Free"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR2001-1.jpg",
       "./images/RR2001-2.jpg",
       "./images/RR2001-3.jpg"
     ],
-    "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu."
+    "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu.",
+    "image": "./images/RR2001-1.jpg"
   },
   {
     "sku": "RR2002",
@@ -118,14 +185,24 @@
     "price": 1299,
     "mrp": 2199,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR2002-1.jpg",
       "./images/RR2002-2.jpg",
       "./images/RR2002-3.jpg"
     ],
-    "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta."
+    "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta.",
+    "image": "./images/RR2002-1.jpg"
   },
   {
     "sku": "RR2003",
@@ -134,14 +211,24 @@
     "price": 1599,
     "mrp": 2699,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR2003-1.jpg",
       "./images/RR2003-2.jpg",
       "./images/RR2003-3.jpg"
     ],
-    "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta."
+    "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta.",
+    "image": "./images/RR2003-1.jpg"
   },
   {
     "sku": "RR2004",
@@ -150,14 +237,24 @@
     "price": 1499,
     "mrp": 2499,
     "isNew": true,
-    "sizes": ["S", "M", "L", "XL"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR2004-1.jpg",
       "./images/RR2004-2.jpg",
       "./images/RR2004-3.jpg"
     ],
-    "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta."
+    "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta.",
+    "image": "./images/RR2004-1.jpg"
   },
   {
     "sku": "RR3001",
@@ -166,14 +263,24 @@
     "price": 899,
     "mrp": 1499,
     "isNew": true,
-    "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "2-3Y",
+      "4-5Y",
+      "6-7Y",
+      "8-9Y"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR3001-1.jpg",
       "./images/RR3001-2.jpg",
       "./images/RR3001-3.jpg"
     ],
-    "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys."
+    "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys.",
+    "image": "./images/RR3001-1.jpg"
   },
   {
     "sku": "RR3002",
@@ -182,14 +289,24 @@
     "price": 999,
     "mrp": 1599,
     "isNew": true,
-    "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "2-3Y",
+      "4-5Y",
+      "6-7Y",
+      "8-9Y"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR3002-1.jpg",
       "./images/RR3002-2.jpg",
       "./images/RR3002-3.jpg"
     ],
-    "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt."
+    "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt.",
+    "image": "./images/RR3002-1.jpg"
   },
   {
     "sku": "RR3003",
@@ -198,13 +315,22 @@
     "price": 699,
     "mrp": 1199,
     "isNew": true,
-    "sizes": ["1-2Y", "2-3Y", "4-5Y"],
-    "views": ["Model", "Front", "Detail"],
+    "sizes": [
+      "1-2Y",
+      "2-3Y",
+      "4-5Y"
+    ],
+    "views": [
+      "Model",
+      "Front",
+      "Detail"
+    ],
     "images": [
       "./images/RR3003-1.jpg",
       "./images/RR3003-2.jpg",
       "./images/RR3003-3.jpg"
     ],
-    "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids."
+    "description": "Soft mustard yellow and cream cotton baba suit set with button shirt and matching shorts for kids.",
+    "image": "./images/RR3003-1.jpg"
   }
 ]
