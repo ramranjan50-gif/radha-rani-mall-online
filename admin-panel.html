@@ -122,18 +122,24 @@
               <input type="text" id="pSizes" placeholder="S, M, L, XL" value="S, M, L, XL" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
             </div>
             <div>
+              <label for="pColors" class="block text-xs font-semibold text-slate-600 mb-1">Available Colors</label>
+              <input type="text" id="pColors" placeholder="e.g. Red, Blue, Green" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div>
               <label for="pStock" class="block text-xs font-semibold text-slate-600 mb-1">Stock Status</label>
               <select id="pStock" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]">
                 <option value="true">In Stock</option>
                 <option value="false">Out of Stock</option>
               </select>
             </div>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+              <input type="checkbox" id="pIsNew" class="w-4 h-4 accent-[#7c2d12] rounded shrink-0" />
+              <span class="text-[11px] leading-tight font-semibold text-amber-900">✨ New Arrival</span>
+            </label>
           </div>
-
-          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
-            <input type="checkbox" id="pIsNew" class="w-4 h-4 accent-[#7c2d12] rounded" />
-            <span class="text-xs font-semibold text-amber-900">✨ Mark as "New Arrival" (Store ke Sort: New mein dikhega)</span>
-          </label>
 
           <!-- Direct Multi-Photo Upload (1–5 Photos) -->
           <div class="space-y-2">
@@ -553,12 +559,12 @@
 
   <script>
     const SAMPLE_PRODUCTS = [
-      { sku: "RR1001", id: "RR1001", name: "Men's Cotton Casual Shirt", category: "Men's", price: 599, mrp: 899, sizes: ["M", "L", "XL"], inStock: true, isNew: true, images: [], description: "Premium breathable cotton casual shirt." },
-      { sku: "RR1002", id: "RR1002", name: "Men's Denim Slim Jeans", category: "Men's", price: 999, mrp: 1499, sizes: ["30", "32", "34", "36"], inStock: true, isNew: false, images: [], description: "Stretchable comfort denim jeans." },
-      { sku: "RR2001", id: "RR2001", name: "Banarasi Silk Saree", category: "Ladies'", price: 1899, mrp: 2999, sizes: ["Free"], inStock: true, isNew: true, images: [], description: "Festive zari work Banarasi saree." },
-      { sku: "RR2002", id: "RR2002", name: "Ladies Printed Kurti", category: "Ladies'", price: 549, mrp: 899, sizes: ["S", "M", "L", "XL"], inStock: false, isNew: false, images: [], description: "Soft rayon daily wear kurti." },
-      { sku: "RR3001", id: "RR3001", name: "Kids Festive Kurta Set", category: "Kids'", price: 799, mrp: 1199, sizes: ["2-3Y", "4-5Y", "6-7Y"], inStock: true, isNew: true, images: [], description: "Comfortable festive kurta pajama set." },
-      { sku: "RR4001", id: "RR4001", name: "School Uniform Shirt & Pant", category: "School Uniforms", price: 650, mrp: 850, sizes: ["24", "26", "28", "30", "32"], inStock: true, isNew: false, images: [], description: "Durable regular fit school uniform set." }
+      { sku: "RR1001", id: "RR1001", name: "Men's Cotton Casual Shirt", category: "Men's", price: 599, mrp: 899, sizes: ["M", "L", "XL"], colors: ["White", "Sky Blue"], inStock: true, isNew: true, images: [], description: "Premium breathable cotton casual shirt." },
+      { sku: "RR1002", id: "RR1002", name: "Men's Denim Slim Jeans", category: "Men's", price: 999, mrp: 1499, sizes: ["30", "32", "34", "36"], colors: ["Dark Blue", "Black"], inStock: true, isNew: false, images: [], description: "Stretchable comfort denim jeans." },
+      { sku: "RR2001", id: "RR2001", name: "Banarasi Silk Saree", category: "Ladies'", price: 1899, mrp: 2999, sizes: ["Free"], colors: ["Maroon", "Gold"], inStock: true, isNew: true, images: [], description: "Festive zari work Banarasi saree." },
+      { sku: "RR2002", id: "RR2002", name: "Ladies Printed Kurti", category: "Ladies'", price: 549, mrp: 899, sizes: ["S", "M", "L", "XL"], colors: ["Pink", "Green"], inStock: false, isNew: false, images: [], description: "Soft rayon daily wear kurti." },
+      { sku: "RR3001", id: "RR3001", name: "Kids Festive Kurta Set", category: "Kids'", price: 799, mrp: 1199, sizes: ["2-3Y", "4-5Y", "6-7Y"], colors: ["Yellow", "Blue"], inStock: true, isNew: true, images: [], description: "Comfortable festive kurta pajama set." },
+      { sku: "RR4001", id: "RR4001", name: "School Uniform Shirt & Pant", category: "School Uniforms", price: 650, mrp: 850, sizes: ["24", "26", "28", "30", "32"], colors: ["White", "Grey"], inStock: true, isNew: false, images: [], description: "Durable regular fit school uniform set." }
     ];
 
     const DEFAULT_CFG = {
@@ -758,6 +764,7 @@
       const priceVal = Number(document.getElementById("pPrice").value) || 0;
       const mrpVal = Number(document.getElementById("pMrp").value) || priceVal;
       const sizesRaw = document.getElementById("pSizes").value.trim();
+      const colorsRaw = document.getElementById("pColors").value.trim();
 
       const item = {
         sku: code,
@@ -767,6 +774,7 @@
         price: priceVal,
         mrp: mrpVal >= priceVal ? mrpVal : priceVal,
         sizes: sizesRaw ? sizesRaw.split(",").map(s => s.trim()).filter(Boolean) : [],
+        colors: colorsRaw ? colorsRaw.split(",").map(c => c.trim()).filter(Boolean) : [],
         inStock: document.getElementById("pStock").value === "true",
         isNew: document.getElementById("pIsNew").checked,
         images: [...uploadedPhotos],
@@ -799,6 +807,7 @@
       document.getElementById("pPrice").value = p.price || 0;
       document.getElementById("pMrp").value = p.mrp || p.price || 0;
       document.getElementById("pSizes").value = Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || "");
+      document.getElementById("pColors").value = Array.isArray(p.colors) ? p.colors.join(", ") : (p.colors || "");
       document.getElementById("pStock").value = p.inStock === false ? "false" : "true";
       document.getElementById("pIsNew").checked = Boolean(p.isNew);
       document.getElementById("pDesc").value = p.description || "";
@@ -835,6 +844,7 @@
       document.getElementById("productForm").reset();
       document.getElementById("editIndex").value = "-1";
       document.getElementById("pIsNew").checked = false;
+      document.getElementById("pColors").value = "";
       document.getElementById("formTitle").textContent = "➕ Naya Product Add Karein";
       document.getElementById("submitBtn").textContent = "Add Product to List";
       uploadedPhotos = [];
@@ -860,6 +870,8 @@
         const thumb = resolvePreviewImg(imgs[0]) || "https://placehold.co/80x80/f1f5f9/64748b?text=RRM";
         const extra = imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-slate-900 text-amber-300 text-[9px] font-bold px-1 rounded">+${imgs.length - 1}</span>` : "";
         const inStock = p.inStock !== false;
+        const sizesText = Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || "-");
+        const colorsText = Array.isArray(p.colors) ? p.colors.join(", ") : (p.colors || "");
 
         rows.push(`
           <tr class="hover:bg-slate-50 transition">
@@ -872,7 +884,7 @@
             <td class="p-2.5 font-mono font-bold text-[#5C0F1B] text-xs">${sku}</td>
             <td class="p-2.5">
               <div class="font-semibold text-slate-800">${name} ${p.isNew ? `<span class="ml-1 text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">NEW</span>` : ""}</div>
-              <div class="text-[11px] text-slate-500">Sizes: ${Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || "-")}</div>
+              <div class="text-[11px] text-slate-500">Sizes: ${sizesText}${colorsText ? ` • Colors: ${colorsText}` : ""}</div>
             </td>
             <td class="p-2.5 text-xs text-slate-600">${p.category || "-"}</td>
             <td class="p-2.5 whitespace-nowrap">
@@ -1327,6 +1339,13 @@
           products = d1Products.map(p => {
             let parsedSizes = [];
             try { parsedSizes = Array.isArray(p.sizes) ? p.sizes : JSON.parse(p.sizes || "[]"); } catch { parsedSizes = []; }
+            let parsedColors = [];
+            try {
+              if (Array.isArray(p.colors)) parsedColors = p.colors;
+              else if (typeof p.colors === "string" && p.colors.trim().startsWith("[")) parsedColors = JSON.parse(p.colors);
+              else if (typeof p.colors === "string" && p.colors.trim()) parsedColors = p.colors.split(",").map(c => c.trim()).filter(Boolean);
+            } catch { parsedColors = []; }
+
             return {
               sku: p.id,
               id: p.id,
@@ -1335,6 +1354,7 @@
               price: Number(p.price || 0),
               mrp: Number(p.mrp || p.price || 0),
               sizes: parsedSizes,
+              colors: parsedColors,
               inStock: Number(p.stock || 0) > 0,
               isNew: Boolean(p.isNew),
               images: p.image_url ? [p.image_url] : [],
@@ -1433,6 +1453,7 @@
               mrp: Number(p.mrp || p.price || 0),
               stock: p.inStock === false ? 0 : 10,
               sizes: Array.isArray(p.sizes) ? p.sizes : [],
+              colors: Array.isArray(p.colors) ? p.colors : [],
               image_url: safeImg,
               description: p.description || ""
             })
