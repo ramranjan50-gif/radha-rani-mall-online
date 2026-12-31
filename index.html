@@ -253,6 +253,10 @@
           <input id="loginPhone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="Jaise: 9876543210" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="space-y-1">
+          <label for="loginPassword" class="block text-xs font-bold text-navy">Password / PIN (D1 Account ke liye)</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Optional — naya account banate waqt set karein" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+        </div>
+        <div class="space-y-1">
           <label for="loginAddress" class="block text-xs font-bold text-navy">Full Address (Delivery ke liye)</label>
           <textarea id="loginAddress" rows="3" placeholder="Gaon / Mohalla, Post, Landmark, Mehandia, Bihar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
         </div>
@@ -264,7 +268,7 @@
           <button type="submit" class="flex-1 rounded-xl bg-navy hover:bg-maroon text-white font-bold py-2.5 text-xs sm:text-sm active:scale-95 transition">Save &amp; Login</button>
           <button id="logoutBtn" type="button" onclick="logoutCustomer()" class="hidden rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-600 font-bold px-4 py-2.5 text-xs sm:text-sm">Logout</button>
         </div>
-        <p class="text-[10px] text-gray-500 text-center">Aapki details is phone/browser me securely save rahengi aur Cart checkout me automatically fill ho jayengi.</p>
+        <p class="text-[10px] text-gray-500 text-center">Aapki details D1 aur is browser me save rahengi aur Cart checkout me automatically fill ho jayengi.</p>
       </form>
     </div>
   </div>
@@ -497,6 +501,7 @@
   </section>
 
   <script>
+    const D1_API_BASE = "https://store.radharanimall.workers.dev";
     const CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
     let CATEGORY_ICON_SIZE = 44;
     let CUSTOM_CATEGORY_ICONS = {};
@@ -536,6 +541,7 @@
     let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store";
     let modalSku = null, modalSize = null, modalQty = 1, modalImgIdx = 0;
     let deferredPwaPrompt = null, pushedProductHistory = false, scrollTimer = null, heroIdx = 0;
+    let currentCustomerId = null;
 
     function normalizeImagePath(src) {
       if (!src || typeof src !== "string") return "";
@@ -613,7 +619,16 @@
       const sku = String(raw.sku || raw.id || "").trim();
       const price = Number(raw.price || 0);
       const mrp = Number(raw.mrp || price);
-      const sizes = Array.isArray(raw.sizes) && raw.sizes.length ? raw.sizes : ["Free"];
+      let sizes = ["Free"];
+      if (Array.isArray(raw.sizes) && raw.sizes.length) {
+        sizes = raw.sizes;
+      } else if (typeof raw.sizes === "string" && raw.sizes.trim()) {
+        try {
+          const parsed = JSON.parse(raw.sizes);
+          if (Array.isArray(parsed) && parsed.length) sizes = parsed;
+        } catch (_) {}
+      }
+      const inStock = raw.inStock !== undefined ? raw.inStock !== false : (raw.stock !== undefined ? Number(raw.stock) > 0 : true);
       return {
         sku,
         name: String(raw.name || sku),
@@ -621,10 +636,10 @@
         price,
         mrp: mrp >= price ? mrp : price,
         isNew: Boolean(raw.isNew),
-        inStock: raw.inStock !== false,
+        inStock,
         sizes,
         description: String(raw.description || "Available at Radha Rani Mall, Mehandia showroom."),
-        image: raw.image || "",
+        image: raw.image || raw.image_url || "",
         photo: raw.photo || "",
         images: Array.isArray(raw.images) ? raw.images : []
       };
@@ -633,11 +648,26 @@
     async function loadProductsFromJson() {
       document.getElementById("loadErrorState").classList.add("hidden");
       renderSkeletons();
+      const isBlobPreview = window.location.protocol === "blob:" || window.location.protocol === "file:";
+
+      if (!isBlobPreview) {
+        try {
+          const d1Res = await fetch(`${D1_API_BASE}/api/products?t=${Date.now()}`, { cache: "no-store" });
+          if (d1Res.ok) {
+            const d1Data = await d1Res.json();
+            if (Array.isArray(d1Data) && d1Data.length > 0) {
+              PRODUCTS = d1Data.map(normalizeProduct).filter(p => p.sku);
+              renderCategoryPills();
+              renderProducts();
+              renderRecentlyViewed();
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
       try {
-        const isBlobPreview = window.location.protocol === "blob:" || window.location.protocol === "file:";
-        if (isBlobPreview) {
-          throw new Error("Preview environment detected");
-        }
+        if (isBlobPreview) throw new Error("Preview environment detected");
         const res = await fetch(`products.json?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -647,7 +677,7 @@
         renderProducts();
         renderRecentlyViewed();
       } catch (err) {
-        if (window.location.protocol === "blob:" || window.location.protocol === "file:") {
+        if (isBlobPreview) {
           PRODUCTS = [
             { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: true, inStock: true, sizes: ["S","M","L","XL"], description: "Premium cotton formal shirt.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1001", images: [] },
             { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, inStock: false, sizes: ["S","M","L","XL"], description: "Festive silk blend kurta.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1002", images: [] },
@@ -659,7 +689,7 @@
           renderRecentlyViewed();
           return;
         }
-        console.error("Failed to load products.json:", err);
+        console.error("Failed to load products:", err);
         document.getElementById("productGrid").innerHTML = "";
         document.getElementById("productCount").textContent = "0 items";
         document.getElementById("loadErrorState").classList.remove("hidden");
@@ -681,7 +711,7 @@
       const pincode = document.getElementById("custPincode")?.value.trim() || "";
       try {
         localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify({
-          name, phone, address, pincode, deliveryMode, paymentMode
+          id: currentCustomerId, name, phone, address, pincode, deliveryMode, paymentMode
         }));
       } catch (_) {}
       updateHeaderLoginUI(name);
@@ -704,6 +734,7 @@
       try {
         const data = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOMER) || "null");
         if (!data) return;
+        currentCustomerId = data.id || null;
         if (data.name) document.getElementById("custName").value = data.name;
         if (data.phone) document.getElementById("custPhone").value = data.phone;
         if (data.address) document.getElementById("custAddress").value = data.address;
@@ -718,6 +749,7 @@
       const name = document.getElementById("custName")?.value.trim() || "";
       document.getElementById("loginName").value = name;
       document.getElementById("loginPhone").value = document.getElementById("custPhone")?.value.trim() || "";
+      document.getElementById("loginPassword").value = "";
       document.getElementById("loginAddress").value = document.getElementById("custAddress")?.value.trim() || "";
       document.getElementById("loginPincode").value = document.getElementById("custPincode")?.value.trim() || "";
       updateHeaderLoginUI(name);
@@ -728,10 +760,11 @@
       document.getElementById("loginModalBackdrop").classList.add("hidden");
     }
 
-    function submitCustomerLogin(e) {
+    async function submitCustomerLogin(e) {
       e.preventDefault();
       const name = document.getElementById("loginName").value.trim();
       const phone = document.getElementById("loginPhone").value.trim();
+      const password = document.getElementById("loginPassword").value;
       const address = document.getElementById("loginAddress").value.trim();
       const pincode = document.getElementById("loginPincode").value.trim();
       if (!name || !/^[0-9]{10}$/.test(phone)) {
@@ -742,6 +775,28 @@
         showToast("6-digit PIN Code daalein");
         return;
       }
+
+      if (password) {
+        try {
+          let res = await fetch(`${D1_API_BASE}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, password })
+          });
+          if (!res.ok) {
+            res = await fetch(`${D1_API_BASE}/api/auth/register`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, phone, password, address: `${address}${pincode ? ` - ${pincode}` : ""}` })
+            });
+          }
+          if (res.ok) {
+            const d = await res.json();
+            if (d.customer?.id) currentCustomerId = d.customer.id;
+          }
+        } catch (_) {}
+      }
+
       document.getElementById("custName").value = name;
       document.getElementById("custPhone").value = phone;
       document.getElementById("custAddress").value = address;
@@ -753,7 +808,8 @@
     }
 
     function logoutCustomer() {
-      ["custName","custPhone","custAddress","custPincode","loginName","loginPhone","loginAddress","loginPincode"].forEach(id => {
+      currentCustomerId = null;
+      ["custName","custPhone","custAddress","custPincode","loginName","loginPhone","loginPassword","loginAddress","loginPincode"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -1247,14 +1303,34 @@
       return lines.join("\n");
     }
     function updateReceiptPreview() { if (cart.length) document.getElementById("receiptText").textContent = buildReceiptText(); }
-    function orderOnWhatsApp() {
+    async function orderOnWhatsApp() {
       if (!cart.length) return;
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddress").value.trim();
+      const pin = document.getElementById("custPincode").value.trim();
       if (!name || !phone) { showToast("Customer Name aur Phone daalein"); return; }
       if (deliveryMode !== "Store Pickup" && !addr) { showToast("Local Delivery ke liye address daalein"); return; }
       saveCustomerInfo();
+
+      const { subtotal, total } = getTotals();
+      try {
+        await fetch(`${D1_API_BASE}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_id: currentCustomerId,
+            customer_name: name,
+            customer_phone: phone,
+            delivery_address: deliveryMode === "Store Pickup" ? "Store Pickup (Mehandia)" : `${addr}${pin ? ` - ${pin}` : ""}`,
+            items: cart,
+            subtotal: total || subtotal,
+            status: "PENDING_WHATSAPP",
+            payment_method: paymentMode
+          })
+        });
+      } catch (_) {}
+
       window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
     }
     function copyOrderMessage(showMsg = true) {
