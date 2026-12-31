@@ -111,7 +111,7 @@
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="openAppDownloadModal()" class="text-emerald-300 hover:underline font-bold">⬇ Get App</button>
-        <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WA: 9939946997</a>
+        <a href="https://wa.me/919939946997?text=Hello%20Radha%20Rani%20Mall%20(Mehandia)%2C%20I%20would%20like%20to%20enquire%20about%20your%20garments." target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline font-bold">WA: 9939946997</a>
       </div>
     </div>
   </section>
@@ -168,12 +168,12 @@
       <div id="productGrid" class="catalog-grid"></div>
       <div id="emptyState" class="hidden text-center py-10 bg-white rounded-2xl border border-dashed border-gray-300 mt-4">
         <h3 class="text-sm font-bold text-navy">No garments found</h3>
-        <p class="text-xs text-gray-500 mt-1">Filter reset karke sabhi collections dekhein.</p>
+        <p class="text-xs text-gray-500 mt-1">Reset filters to view all collections.</p>
         <button type="button" onclick="resetFilters()" class="mt-3 rounded-xl bg-maroon text-white text-xs font-bold px-4 py-2">Show All Products</button>
       </div>
       <div id="loadErrorState" class="hidden text-center py-10 bg-white rounded-2xl border border-red-200 mt-4 px-4">
-        <h3 class="text-sm font-bold text-maroon">products.json load nahi ho paya</h3>
-        <p class="text-xs text-gray-600 mt-1">Check karein ki <code>products.json</code> same folder me maujood hai aur valid JSON hai.</p>
+        <h3 class="text-sm font-bold text-maroon">Could not load products</h3>
+        <p class="text-xs text-gray-600 mt-1">Please make sure <code>products.json</code> exists and contains valid JSON.</p>
         <button type="button" onclick="loadProductsFromJson()" class="mt-3 rounded-xl bg-navy text-white text-xs font-bold px-4 py-2">Retry</button>
       </div>
     </section>
@@ -194,11 +194,11 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="space-y-1">
           <div class="text-sm sm:text-base font-extrabold text-gold-light">Radha Rani Mall, Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar</div>
-          <div class="text-xs text-gray-200">Timing: Subah 9:00 AM – Raat 7:00 PM &bull; 7-day showroom size exchange available</div>
+          <div class="text-xs text-gray-200">Hours: 9:00 AM – 7:00 PM &bull; 7-day showroom size exchange available</div>
         </div>
         <div class="flex flex-wrap gap-2">
           <a href="tel:+919939946997" class="rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold border border-gold/40">Call 9939946997</a>
-          <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%2C%20Mehandia%2C%20mujhe%20store%20visit%20aur%20stock%20ki%20jankari%20chahiye." target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-bold">WhatsApp</a>
+          <a href="https://wa.me/919939946997?text=Hello%20Radha%20Rani%20Mall%2C%20Mehandia%2C%20I%20would%20like%20information%20about%20store%20hours%20and%20stock." target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-xs font-bold">WhatsApp</a>
         </div>
       </div>
     </div>
@@ -220,7 +220,7 @@
 
   <!-- Floating Live WhatsApp Chat Button -->
   <a
-    href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%20(Mehandia)%2C%20mujhe%20kapdon%20ki%20enquiry%20karni%20hai%20(size%2C%20stock%20ya%20school%20uniform)."
+    href="https://wa.me/919939946997?text=Hello%20Radha%20Rani%20Mall%20(Mehandia)%2C%20I%20have%20an%20enquiry%20regarding%20sizes%2C%20stock%2C%20or%20school%20uniforms."
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Chat on WhatsApp with Radha Rani Mall"
@@ -239,36 +239,36 @@
       <div class="px-4 py-3 bg-maroon text-white flex items-center justify-between border-b border-gold/60">
         <div>
           <h3 class="font-extrabold text-base">Customer Login / Profile</h3>
-          <p class="text-[11px] text-gold-light">Apni details save karein fast WhatsApp order ke liye</p>
+          <p class="text-[11px] text-gold-light">Save your details for faster WhatsApp checkout</p>
         </div>
         <button type="button" onclick="closeLoginModal()" aria-label="Close Login" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
       <form onsubmit="submitCustomerLogin(event)" class="p-4 space-y-3 bg-cream text-xs sm:text-sm">
         <div class="space-y-1">
           <label for="loginName" class="block text-xs font-bold text-navy">Full Name *</label>
-          <input id="loginName" type="text" required autocomplete="name" placeholder="Jaise: Rahul Kumar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <input id="loginName" type="text" required autocomplete="name" placeholder="e.g. Rahul Kumar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="space-y-1">
           <label for="loginPhone" class="block text-xs font-bold text-navy">Mobile Number (10 digits) *</label>
-          <input id="loginPhone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="Jaise: 9876543210" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <input id="loginPhone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="e.g. 9876543210" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="space-y-1">
           <label for="loginPassword" class="block text-xs font-bold text-navy">Password</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Optional — naya account banate waqt set karein" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Optional — set a password to create an account" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="space-y-1">
-          <label for="loginAddress" class="block text-xs font-bold text-navy">Full Address (Delivery ke liye)</label>
-          <textarea id="loginAddress" rows="3" placeholder="Gaon / Mohalla, Post, Landmark, Mehandia, Bihar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
+          <label for="loginAddress" class="block text-xs font-bold text-navy">Full Delivery Address</label>
+          <textarea id="loginAddress" rows="3" placeholder="Village / Area, Landmark, Mehandia, Bihar" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
         </div>
         <div class="space-y-1">
           <label for="loginPincode" class="block text-xs font-bold text-navy">PIN Code (6 digits)</label>
-          <input id="loginPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="Jaise: 804428" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <input id="loginPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="e.g. 804428" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="flex items-center gap-2 pt-1">
           <button type="submit" class="flex-1 rounded-xl bg-navy hover:bg-maroon text-white font-bold py-2.5 text-xs sm:text-sm active:scale-95 transition">Save &amp; Login</button>
           <button id="logoutBtn" type="button" onclick="logoutCustomer()" class="hidden rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-600 font-bold px-4 py-2.5 text-xs sm:text-sm">Logout</button>
         </div>
-        <p class="text-[10px] text-gray-500 text-center">Aapki details D1 aur is browser me save rahengi aur Cart checkout me automatically fill ho jayengi.</p>
+        <p class="text-[10px] text-gray-500 text-center">Your details will be saved for faster checkout on this device.</p>
       </form>
     </div>
   </div>
@@ -284,13 +284,13 @@
         <button type="button" onclick="closeAppDownloadModal()" class="w-8 h-8 rounded-full bg-white/10">✕</button>
       </div>
       <div class="p-4 space-y-3 bg-cream text-xs sm:text-sm">
-        <p class="text-navy font-medium">Customer apne Android phone par direct APK download ya instant app install kar sakte hain:</p>
+        <p class="text-navy font-medium">Download the Android APK or install the web app directly on your phone:</p>
         <div class="space-y-2">
           <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden w-full rounded-xl bg-navy hover:bg-maroon text-white font-bold py-2.5">Install App (Instant PWA)</button>
           <button type="button" onclick="handleAppDownload()" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5">Download Android APK (v1.0.0)</button>
-          <a href="https://wa.me/919939946997?text=Namaste%20Radha%20Rani%20Mall%2C%20mujhe%20Android%20app%20ka%20link%20chahiye." target="_blank" rel="noopener noreferrer" class="block text-center w-full rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy font-bold py-2">Request APK on WhatsApp</a>
+          <a href="https://wa.me/919939946997?text=Hello%20Radha%20Rani%20Mall%2C%20please%20share%20the%20Android%20app%20download%20link." target="_blank" rel="noopener noreferrer" class="block text-center w-full rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy font-bold py-2">Request APK on WhatsApp</a>
         </div>
-        <p class="text-[11px] text-gray-600 leading-relaxed">APK install karte waqt Android mein "Install from unknown sources" allow karein.</p>
+        <p class="text-[11px] text-gray-600 leading-relaxed">Allow "Install from unknown sources" in Android settings if prompted.</p>
       </div>
     </div>
   </div>
@@ -316,7 +316,7 @@
             </tbody>
           </table>
         </div>
-        <p class="text-[11px] text-gray-600">Kids wear: 1-2Y to 8-9Y &bull; School Uniforms (RR4001): 24 to 34. Custom trial available at Mehandia showroom.</p>
+        <p class="text-[11px] text-gray-600">Kids wear: 1-2Y to 8-9Y &bull; School Uniforms (RR4001): 24 to 34. In-store fitting is available at the Mehandia showroom.</p>
       </div>
     </div>
   </div>
@@ -336,7 +336,7 @@
       <div id="cartEmptyState" class="text-center py-10 bg-white rounded-2xl border border-dashed border-gray-300 text-xs text-gray-500">Your cart is empty.</div>
       <div id="freeDeliveryProgressCard" class="hidden bg-white rounded-2xl p-3 border border-gold/60 space-y-1.5">
         <div class="flex justify-between text-[11px] font-bold">
-          <span id="freeDeliveryText">₹2,000 aur add karein aur FREE Local Delivery payein!</span>
+          <span id="freeDeliveryText">Add ₹2,000 more for Free Local Delivery!</span>
           <span id="freeDeliveryPct" class="text-maroon">0%</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-gray-200 overflow-hidden">
@@ -355,7 +355,7 @@
           <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Local Delivery</button>
         </div>
         <div id="addressFieldWrap" class="hidden space-y-2">
-          <textarea id="custAddress" rows="2" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Delivery Address (Mehandia / Gaon / Landmark) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
+          <textarea id="custAddress" rows="2" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Delivery Address (Area / Landmark) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
           <input id="custPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="PIN Code (6 digits)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -467,7 +467,7 @@
 
           <div class="rounded-2xl bg-cream border border-gold/40 p-3 text-[11px] text-navy/80 space-y-1">
             <div class="font-bold text-maroon">Radha Rani Mall, Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar</div>
-            <div>Timing: Subah 9:00 AM – Raat 7:00 PM &bull; Free Delivery ₹2,000+</div>
+            <div>Hours: 9:00 AM – 7:00 PM &bull; Free Delivery ₹2,000+</div>
           </div>
         </div>
       </div>
@@ -768,11 +768,11 @@
       const address = document.getElementById("loginAddress").value.trim();
       const pincode = document.getElementById("loginPincode").value.trim();
       if (!name || !/^[0-9]{10}$/.test(phone)) {
-        showToast("Sahi Name aur 10-digit Mobile Number daalein");
+        showToast("Enter a valid name and 10-digit mobile number");
         return;
       }
       if (pincode && !/^[0-9]{6}$/.test(pincode)) {
-        showToast("6-digit PIN Code daalein");
+        showToast("Enter a valid 6-digit PIN code");
         return;
       }
 
@@ -1128,7 +1128,7 @@
       document.getElementById("modalItemTotal").textContent = `₹${total}`;
       document.getElementById("stickyQtyLabel").textContent = modalQty;
       document.getElementById("stickyTotalLabel").textContent = `₹${total}`;
-      const waMsg = `Namaste Radha Rani Mall, mujhe ${p.name} (${p.sku}, Size: ${modalSize}, Qty: ${modalQty}, ₹${total}) ki enquiry karni hai.`;
+      const waMsg = `Hello Radha Rani Mall, I would like to enquire about ${p.name} (${p.sku}, Size: ${modalSize}, Qty: ${modalQty}, ₹${total}).`;
       const href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waMsg);
       document.getElementById("modalWhatsappDirect").href = href;
       document.getElementById("stickyWhatsappBtn").href = href;
@@ -1202,7 +1202,7 @@
       pushedProductHistory = false;
       hideProductViewDom();
     }
-    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } else { showToast("Yeh item Out of Stock hai"); } }
+    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } else { showToast("This item is out of stock"); } }
     function shareModalProduct() {
       const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
       const text = `${p.name} (${p.sku}) x${modalQty} - ₹${p.price * modalQty} | Radha Rani Mall, Mehandia`;
@@ -1240,7 +1240,7 @@
       const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
       document.getElementById("freeDeliveryFill").style.width = `${pct}%`;
       document.getElementById("freeDeliveryPct").textContent = `${pct}%`;
-      document.getElementById("freeDeliveryText").textContent = subtotal >= FREE_DELIVERY_THRESHOLD ? "Free Local Delivery unlocked!" : `₹${FREE_DELIVERY_THRESHOLD - subtotal} aur add karein FREE Delivery ke liye!`;
+      document.getElementById("freeDeliveryText").textContent = subtotal >= FREE_DELIVERY_THRESHOLD ? "Free Local Delivery unlocked!" : `Add ₹${FREE_DELIVERY_THRESHOLD - subtotal} more for Free Delivery!`;
       const empty = cart.length === 0;
       ["freeDeliveryProgressCard","checkoutFormSection","receiptPreviewSection","cartFooter"].forEach(id => document.getElementById(id).classList.toggle("hidden", empty));
       document.getElementById("cartEmptyState").classList.toggle("hidden", !empty);
@@ -1291,7 +1291,7 @@
       const lines = [
         "RADHA RANI MALL — ORDER RECEIPT",
         "Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar",
-        "Timing: Subah 9:00 AM – Raat 7:00 PM • WA: 9939946997",
+        "Hours: 9:00 AM – 7:00 PM • WA: 9939946997",
         ...cart.map((i,idx) => `${idx+1}. ${i.name} (${i.sku}) - ${i.size} x${i.qty} = ₹${i.price*i.qty}`),
         `Subtotal: ₹${subtotal} | Delivery: ₹${deliveryCharge} | Total: ₹${total}`,
         `Mode: ${deliveryMode} | Payment: ${paymentMode}`,
@@ -1309,8 +1309,8 @@
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddress").value.trim();
       const pin = document.getElementById("custPincode").value.trim();
-      if (!name || !phone) { showToast("Customer Name aur Phone daalein"); return; }
-      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Local Delivery ke liye address daalein"); return; }
+      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
+      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
       saveCustomerInfo();
 
       const { subtotal, total } = getTotals();
