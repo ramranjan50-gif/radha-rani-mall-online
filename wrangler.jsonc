@@ -1,8 +1,17 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "store",
-  "compatibility_date": "2026-12-20",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
   "assets": {
     "directory": ".",
     "not_found_handling": "none"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "radha-rani-mall-db",
+      "database_id": "3ea3079d-f54c-448f-88c9-6cf842d5acbc"
+    }
+  ]
 }
