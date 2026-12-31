@@ -545,8 +545,7 @@
 
     let PRODUCTS = [];
     let activeCategory = "All", activePriceFilter = "all", wishlistOnly = false;
-    let wishlist = [], recentSkus = {}, cardSelectedSizes = {}, cardSelectedColors = {}, cart = [];
-    recentSkus = [];
+    let wishlist = [], recentSkus = [], cardSelectedSizes = {}, cardSelectedColors = {}, cart = [];
     let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store";
     let modalSku = null, modalSize = null, modalColor = "", modalQty = 1, modalImgIdx = 0;
     let deferredPwaPrompt = null, pushedProductHistory = false, scrollTimer = null, heroIdx = 0;
@@ -582,21 +581,36 @@
       } catch (_) {}
     }
 
+    function parseListField(val, fallback = []) {
+      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed)) return parsed.map(x => String(x).trim()).filter(Boolean);
+        } catch (_) {}
+        return val.split(",").map(x => x.trim()).filter(Boolean);
+      }
+      return fallback;
+    }
+
     function getProductImages(p) {
       const list = [];
-      if (Array.isArray(p.images) && p.images.length) {
-        p.images.forEach(img => { const n = normalizeImagePath(img); if (n && !list.includes(n)) list.push(n); });
-      }
-      if (p.image) {
-        const n = normalizeImagePath(p.image);
-        if (n && !list.includes(n)) list.unshift(n);
-      }
-      if (p.photo) {
-        const n = normalizeImagePath(p.photo);
-        if (n && !list.includes(n)) list.unshift(n);
-      }
-      if (!list.length && p.sku) {
-        list.push(`/images/${p.sku}.jpg`);
+      const pushImg = (src) => {
+        const n = normalizeImagePath(src);
+        if (n && !list.includes(n)) list.push(n);
+      };
+
+      parseListField(p.images, []).forEach(pushImg);
+      pushImg(p.image);
+      pushImg(p.photo);
+
+      const primary = list[0] || (p.sku ? `/images/${p.sku}-1.jpg` : "");
+      const match = primary.match(/^(.*)-(\d+)(\.[a-zA-Z0-9]+)$/);
+      if (match) {
+        const [, prefix, , ext] = match;
+        for (let i = 1; i <= 5; i++) {
+          pushImg(`${prefix}-${i}${ext}`);
+        }
       }
       return list;
     }
@@ -619,21 +633,12 @@
       const src = imgs[imgIdx] || imgs[0] || "";
       const fallback = imgs[0] || "";
       const fitClass = compact ? "object-cover" : "object-contain p-1 sm:p-3";
+      const onErr = compact
+        ? `handleImgError(this, '${fallback}')`
+        : `handleImgError(this, ''); if (${imgIdx} > 0 && this.dataset.retried === '1') { this.closest('.gallery-slide')?.remove(); }`;
       return `<img src="${src}" alt="${product.name}" loading="eager" decoding="async" draggable="false"
-        onerror="handleImgError(this, '${fallback}')"
+        onerror="${onErr}"
         class="w-full h-full ${fitClass} bg-white select-none" />`;
-    }
-
-    function parseListField(val, fallback = []) {
-      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
-      if (typeof val === "string" && val.trim()) {
-        try {
-          const parsed = JSON.parse(val);
-          if (Array.isArray(parsed)) return parsed.map(x => String(x).trim()).filter(Boolean);
-        } catch (_) {}
-        return val.split(",").map(x => x.trim()).filter(Boolean);
-      }
-      return fallback;
     }
 
     function normalizeProduct(raw) {
@@ -642,6 +647,7 @@
       const mrp = Number(raw.mrp || price);
       const sizes = parseListField(raw.sizes, ["Free"]);
       const colors = parseListField(raw.colors, []);
+      const images = parseListField(raw.images, []);
       const inStock = raw.inStock !== undefined ? raw.inStock !== false : (raw.stock !== undefined ? Number(raw.stock) > 0 : true);
       return {
         sku,
@@ -656,7 +662,7 @@
         description: String(raw.description || "Available at Radha Rani Mall, Mehandia showroom."),
         image: raw.image || raw.image_url || "",
         photo: raw.photo || "",
-        images: Array.isArray(raw.images) ? raw.images : []
+        images
       };
     }
 
