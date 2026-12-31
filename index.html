@@ -378,8 +378,8 @@
         <span class="text-maroon text-sm">Total: <span id="cartTotalAmount">₹0</span></span>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Order on WhatsApp</button>
-        <button type="button" onclick="copyOrderMessage(true)" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Copy Message</button>
+        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 whitespace-nowrap active:scale-95 transition">Order on WhatsApp</button>
+        <button id="cartBuyBtn" type="button" onclick="buyNowFromCart()" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5 whitespace-nowrap active:scale-95 transition">Buy at ₹0</button>
       </div>
     </div>
   </aside>
@@ -1020,7 +1020,10 @@
                 </div>
                 <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
               </div>
-              <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[10px] sm:text-[11px] font-bold py-1.5 whitespace-nowrap transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "Add to Cart" : "Out"}</button>
+                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();buyNowCard('${p.sku}')" class="w-full rounded-lg text-[10px] sm:text-[11px] font-bold py-1.5 whitespace-nowrap transition ${inStock ? "bg-gold hover:bg-gold-light text-navy-dark active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? `Buy at ₹${p.price}` : "Out"}</button>
+              </div>
             </div>
           </article>`;
       }).join("");
@@ -1209,7 +1212,13 @@
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     }
 
-    function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) addItemToCart(p, getCardSize(p), 1); }
+    function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p && p.inStock !== false) addItemToCart(p, getCardSize(p), 1); }
+    function buyNowCard(sku) {
+      const p = PRODUCTS.find(x => x.sku === sku);
+      if (!p || p.inStock === false) return;
+      addItemToCart(p, getCardSize(p), 1);
+      openCart();
+    }
     function addItemToCart(p, size, qty) {
       const img = getProductImages(p)[0] || "";
       const ex = cart.find(i => i.sku === p.sku && i.size === size);
@@ -1237,6 +1246,8 @@
       document.getElementById("cartSubtotalAmount").textContent = `₹${subtotal}`;
       document.getElementById("cartDeliveryCharge").textContent = deliveryCharge ? `₹${deliveryCharge}` : "Free (₹0)";
       document.getElementById("cartTotalAmount").textContent = `₹${total}`;
+      const buyBtn = document.getElementById("cartBuyBtn");
+      if (buyBtn) buyBtn.textContent = `Buy at ₹${total}`;
       const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
       document.getElementById("freeDeliveryFill").style.width = `${pct}%`;
       document.getElementById("freeDeliveryPct").textContent = `${pct}%`;
@@ -1303,19 +1314,15 @@
       return lines.join("\n");
     }
     function updateReceiptPreview() { if (cart.length) document.getElementById("receiptText").textContent = buildReceiptText(); }
-    async function orderOnWhatsApp() {
-      if (!cart.length) return;
+    async function submitOrderToD1(status = "PENDING_WHATSAPP") {
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddress").value.trim();
       const pin = document.getElementById("custPincode").value.trim();
-      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
-      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
       saveCustomerInfo();
-
       const { subtotal, total } = getTotals();
       try {
-        await fetch(`${D1_API_BASE}/api/orders`, {
+        const res = await fetch(`${D1_API_BASE}/api/orders`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1325,12 +1332,36 @@
             delivery_address: deliveryMode === "Store Pickup" ? "Store Pickup (Mehandia)" : `${addr}${pin ? ` - ${pin}` : ""}`,
             items: cart,
             subtotal: total || subtotal,
-            status: "PENDING_WHATSAPP",
+            status,
             payment_method: paymentMode
           })
         });
-      } catch (_) {}
-
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    }
+    async function orderOnWhatsApp() {
+      if (!cart.length) return;
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addr = document.getElementById("custAddress").value.trim();
+      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
+      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
+      await submitOrderToD1("PENDING_WHATSAPP");
+      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
+    }
+    async function buyNowFromCart() {
+      if (!cart.length) return;
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addr = document.getElementById("custAddress").value.trim();
+      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
+      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
+      const { total } = getTotals();
+      const saved = await submitOrderToD1("CONFIRMED");
+      copyOrderMessage(false);
+      showToast(saved ? `Order placed for ₹${total}!` : `Order details ready for ₹${total}`);
       window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
     }
     function copyOrderMessage(showMsg = true) {
