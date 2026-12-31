@@ -1,0 +1,47 @@
+{
+  "storeName": "Radha Rani Mall",
+  "whatsapp": "919939946997",
+  "address": "Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar",
+  "timing": "Subah 9:00 AM – Raat 7:00 PM",
+  "apkUrl": "https://github.com/ramranjan50-gif/radha-rani-mall-online/releases/download/v1.0.0/Radha.Rani.Mall.apk",
+  "deliveryCharge": 50,
+  "freeDeliveryThreshold": 2000,
+  "categories": [
+    "All",
+    "Men's",
+    "Ladies'",
+    "Kids'",
+    "School Uniforms"
+  ],
+  "categoryIconSize": 40,
+  "categoryIcons": {
+    "All": "",
+    "Men's": "images/cat-men-s.jpg",
+    "Ladies'": "images/cat-ladies.jpg",
+    "Kids'": "images/cat-kids.jpg",
+    "School Uniforms": "images/cat-school-uniforms.jpg"
+  },
+  "heroSlides": [
+    {
+      "tag": "Festive Showroom",
+      "title": "Dulari Market, 1st Floor • Family Garments",
+      "subtitle": "Banarasi Sarees, Kurtas, Jeans, Kids Wear & School Uniforms (RR4001) at showroom prices.",
+      "category": "All",
+      "cta": "Explore All"
+    },
+    {
+      "tag": "Men's & Ethnic",
+      "title": "Shirts, Silk Kurtas & Cargo Trousers",
+      "subtitle": "Flat discounts up to 45% OFF • Size trial & exchange at Mehandia showroom.",
+      "category": "Men's",
+      "cta": "Shop Men's"
+    },
+    {
+      "tag": "School & Kids",
+      "title": "School Uniforms (RR4001) & Kids Festive Sets",
+      "subtitle": "Free local delivery on orders ₹2,000+ or free Store Pickup.",
+      "category": "School Uniforms",
+      "cta": "View Uniforms"
+    }
+  ]
+}
