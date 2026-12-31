@@ -95,14 +95,18 @@ export default {
         const name = String(body.name || "").trim();
         const phone = String(body.phone || "").trim();
         const password = String(body.password || "");
-        const address = String(body.address || "").trim();
+        const rawAddress = String(body.address || "").trim();
+        const extractedPin = String(body.pincode || "").trim() || (rawAddress.match(/\b(\d{6})\b/)?.[1] || "");
+        const address = extractedPin
+          ? rawAddress.replace(/\s*-?\s*\b\d{6}\b\s*$/, "").trim()
+          : rawAddress;
 
         if (!name || !/^[0-9]{10}$/.test(phone) || password.length < 4) {
           return jsonResponse({ error: "Valid name, 10-digit phone, and password (min 4 chars) required" }, 400);
         }
 
         const existing = await env.DB.prepare(
-          "SELECT id, name, phone, address, created_at FROM customers WHERE phone = ?1"
+          "SELECT id, name, phone, address, pincode, created_at FROM customers WHERE phone = ?1"
         )
           .bind(phone)
           .first();
@@ -116,15 +120,15 @@ export default {
         const now = new Date().toISOString().replace("T", " ").slice(0, 19);
 
         await env.DB.prepare(
-          `INSERT INTO customers (id, name, phone, password_hash, address, created_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
+          `INSERT INTO customers (id, name, phone, password_hash, address, pincode, created_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
         )
-          .bind(id, name, phone, passwordHash, address, now)
+          .bind(id, name, phone, passwordHash, address, extractedPin, now)
           .run();
 
         return jsonResponse({
           ok: true,
-          customer: { id, name, phone, address, created_at: now },
+          customer: { id, name, phone, address, pincode: extractedPin, created_at: now },
         });
       }
 
@@ -139,7 +143,7 @@ export default {
 
         const passwordHash = await sha256Hex(`${phone}:${password}`);
         const customer = await env.DB.prepare(
-          "SELECT id, name, phone, address, created_at FROM customers WHERE phone = ?1 AND password_hash = ?2"
+          "SELECT id, name, phone, address, pincode, created_at FROM customers WHERE phone = ?1 AND password_hash = ?2"
         )
           .bind(phone, passwordHash)
           .first();
@@ -157,7 +161,7 @@ export default {
           return jsonResponse({ error: "Unauthorized" }, 401);
         }
         const { results } = await env.DB.prepare(
-          "SELECT id, name, phone, address, created_at FROM customers ORDER BY created_at DESC"
+          "SELECT id, name, phone, address, pincode, created_at FROM customers ORDER BY created_at DESC"
         ).all();
         return jsonResponse(results || []);
       }
