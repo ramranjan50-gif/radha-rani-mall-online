@@ -787,7 +787,7 @@
             res = await fetch(`${D1_API_BASE}/api/auth/register`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name, phone, password, address: `${address}${pincode ? ` - ${pincode}` : ""}` })
+              body: JSON.stringify({ name, phone, password, address, pincode })
             });
           }
           if (res.ok) {
