@@ -539,7 +539,7 @@
         <button type="button" onclick="downloadStoreConfigJson()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold cursor-pointer">💾 Download store-config.json</button>
         <div class="flex gap-2">
           <button type="button" onclick="closeStoreConfig()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">Close</button>
-          <button type="button" onclick="saveStoreConfig()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Save &amp; Sync Settings</button>
+          <button type="button" id="saveStoreConfigBtn" onclick="saveStoreConfig()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Save &amp; Sync Settings</button>
         </div>
       </div>
     </div>
@@ -1716,9 +1716,19 @@
       document.getElementById("storeConfigModal").classList.remove("hidden");
     }
 
-    function closeStoreConfig() { document.getElementById("storeConfigModal").classList.add("hidden"); }
+    function closeStoreConfig() {
+      const modal = document.getElementById("storeConfigModal");
+      if (modal) modal.classList.add("hidden");
+    }
 
     async function saveStoreConfig() {
+      const btn = document.getElementById("saveStoreConfigBtn");
+      const prevLabel = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+      }
+
       const updatedSlides = storeConfig.heroSlides.map((s, i) => ({
         ...s,
         tag: document.getElementById(`hsTag_${i}`)?.value.trim() || s.tag || "",
@@ -1744,37 +1754,42 @@
       syncCategoryDropdowns();
 
       const cfg = getConfig();
-      if (!cfg.token) {
-        closeStoreConfig();
-        showToast("Store settings locally saved! GitHub Token dalkar store-config.json sync karein.", "success");
-        return;
-      }
       try {
-        for (let i = 0; i < storeConfig.heroSlides.length; i++) {
-          const img = storeConfig.heroSlides[i].image;
-          if (typeof img === "string" && img.startsWith("data:image/")) {
-            const heroPath = `images/hero-${i + 1}.jpg`;
-            await uploadBase64ImageToGitHub(cfg, heroPath, img);
-            storeConfig.heroSlides[i].image = heroPath;
-          }
-        }
-        if (storeConfig.categoryIcons) {
-          for (const cat of storeConfig.categories) {
-            const img = storeConfig.categoryIcons[cat];
+        if (cfg.token && cfg.owner && cfg.repo) {
+          for (let i = 0; i < storeConfig.heroSlides.length; i++) {
+            const img = storeConfig.heroSlides[i].image;
             if (typeof img === "string" && img.startsWith("data:image/")) {
-              const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
-              const iconPath = `images/cat-${slug}.jpg`;
-              await uploadBase64ImageToGitHub(cfg, iconPath, img);
-              storeConfig.categoryIcons[cat] = iconPath;
+              const heroPath = `images/hero-${i + 1}.jpg`;
+              await uploadBase64ImageToGitHub(cfg, heroPath, img);
+              storeConfig.heroSlides[i].image = heroPath;
             }
           }
+          if (storeConfig.categoryIcons) {
+            for (const cat of storeConfig.categories) {
+              const img = storeConfig.categoryIcons[cat];
+              if (typeof img === "string" && img.startsWith("data:image/")) {
+                const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+                const iconPath = `images/cat-${slug}.jpg`;
+                await uploadBase64ImageToGitHub(cfg, iconPath, img);
+                storeConfig.categoryIcons[cat] = iconPath;
+              }
+            }
+          }
+          try { localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig)); } catch {}
+          await putGitHubJson(cfg, "store-config.json", storeConfig, "Update store-config.json, categories & icons");
+          showToast("store-config.json & icons synced to GitHub!", "success");
+        } else {
+          showToast("Store settings locally saved! GitHub Token dalkar sync karein.", "success");
         }
-        try { localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig)); } catch {}
-        await putGitHubJson(cfg, "store-config.json", storeConfig, "Update store-config.json, categories & icons");
-        closeStoreConfig();
-        showToast("store-config.json & icons synced to GitHub!", "success");
       } catch (err) {
-        showToast("Failed to sync store-config.json: " + err.message, "error");
+        console.error("Store config sync error:", err);
+        showToast("Saved locally (GitHub sync failed: " + err.message + ")", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevLabel || "Save & Sync Settings";
+        }
+        closeStoreConfig();
       }
     }
 
