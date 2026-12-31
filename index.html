@@ -351,10 +351,10 @@
         <input id="custName" type="text" autocomplete="name" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Phone Number (10 digits) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Store Pickup (Free)</button>
-          <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Local Delivery</button>
+          <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Store Pickup (Free)</button>
+          <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Local Delivery</button>
         </div>
-        <div id="addressFieldWrap" class="hidden space-y-2">
+        <div id="addressFieldWrap" class="space-y-2">
           <textarea id="custAddress" rows="2" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Delivery Address (Area / Landmark) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
           <input id="custPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="PIN Code (6 digits)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
@@ -538,7 +538,7 @@
     let PRODUCTS = [];
     let activeCategory = "All", activePriceFilter = "all", wishlistOnly = false;
     let wishlist = [], recentSkus = [], cardSelectedSizes = {}, cart = [];
-    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store";
+    let deliveryMode = "Local Delivery (Mehandia)", paymentMode = "COD / Pay at Store";
     let modalSku = null, modalSize = null, modalQty = 1, modalImgIdx = 0;
     let deferredPwaPrompt = null, pushedProductHistory = false, scrollTimer = null, heroIdx = 0;
     let currentCustomerId = null;
@@ -739,7 +739,7 @@
         if (data.phone) document.getElementById("custPhone").value = data.phone;
         if (data.address) document.getElementById("custAddress").value = data.address;
         if (data.pincode) document.getElementById("custPincode").value = data.pincode;
-        if (data.deliveryMode) setDeliveryMode(data.deliveryMode, false);
+        if (data.deliveryMode) deliveryMode = data.deliveryMode;
         if (data.paymentMode) setPaymentMode(data.paymentMode, false);
         updateHeaderLoginUI(data.name || "");
       } catch (_) {}
@@ -1360,9 +1360,15 @@
       if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
       const { total } = getTotals();
       const saved = await submitOrderToD1("CONFIRMED");
-      copyOrderMessage(false);
-      showToast(saved ? `Order placed for ₹${total}!` : `Order details ready for ₹${total}`);
-      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
+      if (!saved) {
+        showToast("Could not place order. Please try again.");
+        return;
+      }
+      cart = [];
+      saveState();
+      updateCartUI();
+      closeCart();
+      showToast(`Order placed successfully for ₹${total}!`);
     }
     function copyOrderMessage(showMsg = true) {
       if (!cart.length) return;
@@ -1378,6 +1384,7 @@
 
     loadSavedState();
     restoreCustomerInfo();
+    setDeliveryMode(deliveryMode, false);
     renderHero();
     renderCategoryPills();
     updateCartUI();
