@@ -4,7 +4,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "none"
   },
   "d1_databases": [
