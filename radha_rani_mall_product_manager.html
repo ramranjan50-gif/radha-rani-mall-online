@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radha Rani Mall — Product, Order & Customer Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .brand-gradient { background: linear-gradient(135deg, #5C0F1B 0%, #9a3412 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-[100] hidden items-center gap-2 px-4 py-2.5 rounded-xl shadow-xl text-sm font-semibold text-white bg-slate-900 border border-amber-400/60">
+    <span id="toastIcon">✅</span>
+    <span id="toastText">Ready</span>
+  </div>
+
+  <!-- Header -->
+  <header class="brand-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#420A13] font-black flex items-center justify-center shadow">RR</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">Radha Rani Mall — Admin Manager</h1>
+          <p class="text-[11px] text-amber-200">Products, Online Orders, Customers &amp; Store Settings (D1 Live)</p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openStoreConfig()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          🏪 Store Settings
+        </button>
+        <label class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+          📊 Upload Stock Excel
+          <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleStockExcelUpload(event)" />
+        </label>
+        <label class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+          🔄 POS Backup (.json)
+          <input type="file" accept=".json" class="hidden" onchange="handlePosBackupUpload(event)" />
+        </label>
+        <button type="button" onclick="openSettings()" class="px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-xs sm:text-sm font-medium transition cursor-pointer">
+          ⚙️ D1 &amp; GitHub Settings
+        </button>
+        <button type="button" onclick="fetchFromD1()" class="px-3 py-2 rounded-lg bg-white text-[#5C0F1B] hover:bg-slate-100 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+          ⬇️ Fetch Live
+        </button>
+        <button type="button" onclick="syncToD1()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+          🚀 Sync to Live Store
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <!-- Status Bar -->
+    <div id="statusBar" class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
+      <span id="statusText">Preview Mode Active: Sample data loaded hai. Live D1 sync ke liye "D1 &amp; GitHub Settings" mein Admin Token dalein.</span>
+      <span id="unsavedBadge" class="hidden font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded-full">⚠️ Unsynced Changes</span>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" id="tabBtnProducts" onclick="switchTab('products')" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-[#5C0F1B] text-white shadow">
+        📦 Products (<span id="tabCountProducts">0</span>)
+      </button>
+      <button type="button" id="tabBtnOrders" onclick="switchTab('orders')" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+        🛍️ Online Orders (<span id="tabCountOrders">0</span>)
+      </button>
+      <button type="button" id="tabBtnCustomers" onclick="switchTab('customers')" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+        👥 Customers (<span id="tabCountCustomers">0</span>)
+      </button>
+    </div>
+
+    <!-- TAB 1: PRODUCTS -->
+    <div id="tabContentProducts" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Add / Edit Product Form -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 id="formTitle" class="font-bold text-base text-[#5C0F1B]">➕ Naya Product Add Karein</h2>
+          <button type="button" onclick="resetForm()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Reset</button>
+        </div>
+
+        <form id="productForm" onsubmit="saveProduct(event)" class="space-y-3">
+          <input type="hidden" id="editIndex" value="-1" />
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pCategory" class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+              <select id="pCategory" onchange="autoGenerateId()" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]"></select>
+            </div>
+            <div>
+              <label for="pId" class="block text-xs font-semibold text-slate-600 mb-1">SKU / Code *</label>
+              <input type="text" id="pId" placeholder="e.g. RR11001" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="pName" class="block text-xs font-semibold text-slate-600 mb-1">Product Name *</label>
+            <input type="text" id="pName" placeholder="e.g. Men's Cotton Casual Shirt" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pPrice" class="block text-xs font-semibold text-slate-600 mb-1">Selling Price (₹) *</label>
+              <input type="number" id="pPrice" min="0" placeholder="599" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+            </div>
+            <div>
+              <label for="pMrp" class="block text-xs font-semibold text-slate-600 mb-1">MRP (₹)</label>
+              <input type="number" id="pMrp" min="0" placeholder="899" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pSizes" class="block text-xs font-semibold text-slate-600 mb-1">Available Sizes</label>
+              <input type="text" id="pSizes" placeholder="S, M, L, XL" value="S, M, L, XL" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]" />
+            </div>
+            <div>
+              <label for="pStock" class="block text-xs font-semibold text-slate-600 mb-1">Stock Status</label>
+              <select id="pStock" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]">
+                <option value="true">In Stock</option>
+                <option value="false">Out of Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="pIsNew" class="w-4 h-4 accent-[#7c2d12] rounded" />
+            <span class="text-xs font-semibold text-amber-900">✨ Mark as "New Arrival" (Store ke Sort: New mein dikhega)</span>
+          </label>
+
+          <!-- Direct Multi-Photo Upload (1–5 Photos) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold text-slate-600">Product Photos (1 se 5 tak upload karein)</label>
+              <span id="photoCounter" class="text-[11px] font-bold text-[#9a3412]">0 / 5</span>
+            </div>
+            <label for="photoInput" class="block border-2 border-dashed border-slate-300 hover:border-[#9a3412] rounded-xl p-3 text-center bg-slate-50 hover:bg-amber-50/40 cursor-pointer transition">
+              <div class="text-sm font-semibold text-slate-700">📸 Click karke Photos select karein</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">JPG, PNG, WEBP • Max 5 photos (Pehli photo Cover banegi)</div>
+              <input id="photoInput" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoSelection(event)" />
+            </label>
+            <div id="photoPreviewGrid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <div>
+            <label for="pDesc" class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+            <textarea id="pDesc" rows="2" placeholder="Fabric details, fit, color..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]"></textarea>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="submit" id="submitBtn" class="flex-1 py-2.5 rounded-xl bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-sm font-bold shadow cursor-pointer transition">Add Product to List</button>
+            <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">Clear</button>
+          </div>
+        </form>
+
+        <hr class="border-slate-200" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadJsonBackup()" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">💾 Export JSON</button>
+          <label class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold text-center cursor-pointer">
+            📂 Load JSON
+            <input type="file" accept=".json" class="hidden" onchange="loadLocalJson(event)" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Right: Product Catalog Table -->
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <h2 class="font-bold text-base text-[#5C0F1B]">📦 Store Catalog (<span id="totalCount">0</span>)</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="searchBox" oninput="renderTable()" placeholder="🔍 Search SKU or Name..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 w-48 sm:w-56" />
+            <select id="filterCat" onchange="renderTable()" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"></select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wide">
+                <th class="p-2.5 rounded-l-lg">Photo</th>
+                <th class="p-2.5">SKU</th>
+                <th class="p-2.5">Product</th>
+                <th class="p-2.5">Category</th>
+                <th class="p-2.5">Price</th>
+                <th class="p-2.5">Stock</th>
+                <th class="p-2.5 rounded-r-lg text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: ONLINE ORDERS TRACKER -->
+    <div id="tabContentOrders" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Orders</div>
+          <div id="statOrdersTotal" class="text-2xl font-black text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-amber-700">Pending / Confirmed</div>
+          <div id="statOrdersPending" class="text-2xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-emerald-700">Delivered</div>
+          <div id="statOrdersDelivered" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Order Value</div>
+          <div id="statOrdersValue" class="text-2xl font-black text-[#5C0F1B] mt-1">₹0</div>
+        </div>
+      </div>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <h2 class="font-bold text-base text-[#5C0F1B]">🛍️ Online Orders Tracker</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="orderSearchBox" oninput="renderOrdersTable()" placeholder="🔍 Search ID, Name, Phone..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 w-48 sm:w-56" />
+            <select id="orderStatusFilter" onchange="renderOrdersTable()" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="ALL">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Packed">Packed</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" onclick="openAddOrderModal()" class="px-3 py-1.5 rounded-lg bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-xs font-bold cursor-pointer">+ Add Manual Order</button>
+            <button type="button" onclick="exportOrdersExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">📊 Export Excel</button>
+            <button type="button" onclick="exportOrdersJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">💾 Export JSON</button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              📂 Load JSON
+              <input type="file" accept=".json" class="hidden" onchange="loadOrdersJson(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wide">
+                <th class="p-2.5 rounded-l-lg">Order ID / Date</th>
+                <th class="p-2.5">Customer &amp; Phone</th>
+                <th class="p-2.5">Address / PIN</th>
+                <th class="p-2.5">Items</th>
+                <th class="p-2.5">Amount</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 rounded-r-lg text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: CUSTOMERS LOGIN TRACKER -->
+    <div id="tabContentCustomers" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Logged-in Customers</div>
+          <div id="statCustomersTotal" class="text-2xl font-black text-[#5C0F1B] mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-emerald-700">With Delivery Address</div>
+          <div id="statCustomersAddress" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-indigo-700">Unique PIN Codes</div>
+          <div id="statCustomersPins" class="text-2xl font-black text-indigo-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <h2 class="font-bold text-base text-[#5C0F1B]">👥 Customer Login Directory</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="customerSearchBox" oninput="renderCustomersTable()" placeholder="🔍 Search Name, Phone, PIN..." class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 w-48 sm:w-56" />
+            <button type="button" onclick="openAddCustomerModal()" class="px-3 py-1.5 rounded-lg bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-xs font-bold cursor-pointer">+ Add Customer</button>
+            <button type="button" onclick="exportCustomersExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">📊 Export Excel</button>
+            <button type="button" onclick="exportCustomersJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">💾 Export JSON</button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              📂 Load JSON
+              <input type="file" accept=".json" class="hidden" onchange="loadCustomersJson(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wide">
+                <th class="p-2.5 rounded-l-lg">Customer Name</th>
+                <th class="p-2.5">Mobile Number</th>
+                <th class="p-2.5">Address</th>
+                <th class="p-2.5">PIN Code</th>
+                <th class="p-2.5">Last Login</th>
+                <th class="p-2.5 rounded-r-lg text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add Manual Order Modal -->
+  <div id="addOrderModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="brand-gradient px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">➕ Add Online / WhatsApp Order</h3>
+        <button type="button" onclick="closeAddOrderModal()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="saveManualOrder(event)" class="p-5 space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name *</label>
+            <input type="text" id="ordName" required placeholder="Rahul Kumar" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile *</label>
+            <input type="tel" id="ordPhone" required maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Address</label>
+            <input type="text" id="ordAddress" placeholder="Mehandia, Bihar" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Code</label>
+            <input type="text" id="ordPincode" maxlength="6" placeholder="804428" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Items Summary *</label>
+          <input type="text" id="ordItems" required placeholder="e.g. RR1001 (M) x1, RR4001 (28) x2" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (₹) *</label>
+            <input type="number" id="ordTotal" required min="0" placeholder="1299" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mode</label>
+            <select id="ordMode" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="Local Delivery">Local Delivery</option>
+              <option value="Store Pickup">Store Pickup</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddOrderModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#5C0F1B] text-white font-semibold cursor-pointer">Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Customer Modal -->
+  <div id="addCustomerModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="brand-gradient px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">➕ Add Customer</h3>
+        <button type="button" onclick="closeAddCustomerModal()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="saveManualCustomer(event)" class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name *</label>
+          <input type="text" id="cName" required placeholder="Amit Singh" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number *</label>
+          <input type="tel" id="cPhone" required maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Address</label>
+          <textarea id="cAddress" rows="2" placeholder="Gaon / Mohalla, Mehandia, Bihar" class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Code (6 digits)</label>
+          <input type="text" id="cPincode" maxlength="6" placeholder="804428" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddCustomerModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#5C0F1B] text-white font-semibold cursor-pointer">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- D1 & GitHub Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="brand-gradient px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">⚙️ D1 API &amp; GitHub Settings</h3>
+        <button type="button" onclick="closeSettings()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm max-h-[75vh] overflow-y-auto">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-900">Cloudflare D1 Live API</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Base URL</label>
+            <input type="text" id="d1Base" placeholder="https://store.radharanimall.workers.dev" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Token (ADMIN_TOKEN Secret)</label>
+            <input type="password" id="d1Token" placeholder="Enter your ADMIN_TOKEN" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">GitHub (Optional — Photos / Backup ke liye)</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">GitHub Owner</label>
+            <input type="text" id="ghOwner" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Repository Name</label>
+            <input type="text" id="ghRepo" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Branch</label>
+              <input type="text" id="ghBranch" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">File Path</label>
+              <input type="text" id="ghPath" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">GitHub Personal Access Token (Optional)</label>
+            <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono" />
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeSettings()" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-[#5C0F1B] text-white text-sm font-semibold cursor-pointer">Save &amp; Connect D1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel Stock Sync Result Modal -->
+  <div id="stockSummaryModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="brand-gradient px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">📊 Excel Stock Sync Summary</h3>
+        <button type="button" onclick="closeStockSummary()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div id="stockSummaryBody" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeStockSummary()" class="px-4 py-2 rounded-lg bg-[#5C0F1B] text-white text-sm font-semibold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Settings / A-to-Z Site Config Modal -->
+  <div id="storeConfigModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-auto">
+      <div class="brand-gradient px-5 py-4 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">🏪 Store A-to-Z Settings (store-config.json)</h3>
+        <button type="button" onclick="closeStoreConfig()" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Store Name</label>
+            <input type="text" id="cfgStoreName" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp Number (with 91)</label>
+            <input type="text" id="cfgWhatsapp" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Showroom Address</label>
+            <input type="text" id="cfgAddress" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Store Timing</label>
+            <input type="text" id="cfgTiming" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">APK Download Link</label>
+            <input type="text" id="cfgApkUrl" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Local Delivery Charge (₹)</label>
+            <input type="number" id="cfgDeliveryCharge" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Free Delivery Limit (₹)</label>
+            <input type="number" id="cfgFreeDelivery" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#7c2d12]">Hero Banner Slides (Multiple Photos)</h4>
+          <button type="button" onclick="addHeroSlide()" class="px-2.5 py-1 rounded-lg bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-xs font-semibold cursor-pointer">+ Add Slide</button>
+        </div>
+        <div id="cfgHeroSlidesWrap" class="space-y-3"></div>
+
+        <hr class="border-slate-200" />
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#7c2d12]">Category Icons, Editable Names &amp; Size</h4>
+            <p class="text-[11px] text-slate-500">Har icon ke neeche naam edit karein, photo upload karein, ya nayi category add karein.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
+              <label for="cfgCatIconSize" class="text-[11px] font-semibold text-amber-900">Size:</label>
+              <input type="range" id="cfgCatIconSize" min="16" max="56" step="2" value="40" oninput="updateCatIconSizePreview(this.value)" class="w-24 accent-[#5C0F1B]" />
+              <span id="cfgCatIconSizeVal" class="text-xs font-mono font-bold text-[#5C0F1B]">40px</span>
+            </div>
+            <button type="button" onclick="addNewCategory()" class="px-3 py-1.5 rounded-lg bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-xs font-bold cursor-pointer">+ Add Category</button>
+          </div>
+        </div>
+        <div id="cfgCatIconsWrap" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <button type="button" onclick="downloadStoreConfigJson()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold cursor-pointer">💾 Download store-config.json</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeStoreConfig()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold cursor-pointer">Close</button>
+          <button type="button" onclick="saveStoreConfig()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Save &amp; Sync Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="font-bold text-base text-slate-900">Delete Product?</h3>
+      <p id="deleteModalText" class="text-sm text-slate-600">Kya aap is product ko catalog se hatana chahte hain?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmDelete()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_PRODUCTS = [
+      { sku: "RR1001", id: "RR1001", name: "Men's Cotton Casual Shirt", category: "Men's", price: 599, mrp: 899, sizes: ["M", "L", "XL"], inStock: true, isNew: true, images: [], description: "Premium breathable cotton casual shirt." },
+      { sku: "RR1002", id: "RR1002", name: "Men's Denim Slim Jeans", category: "Men's", price: 999, mrp: 1499, sizes: ["30", "32", "34", "36"], inStock: true, isNew: false, images: [], description: "Stretchable comfort denim jeans." },
+      { sku: "RR2001", id: "RR2001", name: "Banarasi Silk Saree", category: "Ladies'", price: 1899, mrp: 2999, sizes: ["Free"], inStock: true, isNew: true, images: [], description: "Festive zari work Banarasi saree." },
+      { sku: "RR2002", id: "RR2002", name: "Ladies Printed Kurti", category: "Ladies'", price: 549, mrp: 899, sizes: ["S", "M", "L", "XL"], inStock: false, isNew: false, images: [], description: "Soft rayon daily wear kurti." },
+      { sku: "RR3001", id: "RR3001", name: "Kids Festive Kurta Set", category: "Kids'", price: 799, mrp: 1199, sizes: ["2-3Y", "4-5Y", "6-7Y"], inStock: true, isNew: true, images: [], description: "Comfortable festive kurta pajama set." },
+      { sku: "RR4001", id: "RR4001", name: "School Uniform Shirt & Pant", category: "School Uniforms", price: 650, mrp: 850, sizes: ["24", "26", "28", "30", "32"], inStock: true, isNew: false, images: [], description: "Durable regular fit school uniform set." }
+    ];
+
+    const DEFAULT_CFG = {
+      d1Base: "https://store.radharanimall.workers.dev",
+      d1Token: "",
+      owner: "ramranjan50-gif",
+      repo: "radha-rani-mall-online",
+      branch: "main",
+      path: "products.json",
+      token: ""
+    };
+
+    const ORDER_STATUSES = ["Pending", "Confirmed", "Packed", "Out for Delivery", "Delivered", "Cancelled"];
+    const DEFAULT_CATEGORIES = ["All", "Men's", "Ladies'", "Kids'", "School Uniforms"];
+
+    let products = [];
+    let orders = [];
+    let customers = [];
+    let fileSha = null;
+    let pendingDeleteIdx = -1;
+    let uploadedPhotos = [];
+    let activeTab = "products";
+
+    let storeConfig = {
+      storeName: "Radha Rani Mall",
+      whatsapp: "919939946997",
+      address: "Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar",
+      timing: "Subah 9:00 AM – Raat 7:00 PM",
+      deliveryCharge: 50,
+      freeDeliveryThreshold: 2000,
+      apkUrl: "https://github.com/ramranjan50-gif/radha-rani-mall-online/releases/download/v1.0.0/Radha.Rani.Mall.apk",
+      categories: [...DEFAULT_CATEGORIES],
+      categoryIconSize: 40,
+      categoryIcons: {
+        "All": "",
+        "Men's": "",
+        "Ladies'": "",
+        "Kids'": "",
+        "School Uniforms": ""
+      },
+      heroSlides: [
+        { tag: "Festive Showroom", title: "Dulari Market, 1st Floor • Family Garments", subtitle: "Banarasi Sarees, Kurtas, Jeans, Kids Wear & School Uniforms (RR4001) at showroom prices.", category: "All", cta: "Explore All" },
+        { tag: "Men's & Ethnic", title: "Shirts, Silk Kurtas & Cargo Trousers", subtitle: "Flat discounts up to 45% OFF • Size trial & exchange at Mehandia showroom.", category: "Men's", cta: "Shop Men's" },
+        { tag: "School & Kids", title: "School Uniforms (RR4001) & Kids Festive Sets", subtitle: "Free local delivery on orders ₹2,000+ or free Store Pickup.", category: "School Uniforms", cta: "View Uniforms" }
+      ]
+    };
+
+    function syncCategoryDropdowns() {
+      const cats = Array.isArray(storeConfig.categories) && storeConfig.categories.length
+        ? storeConfig.categories
+        : [...DEFAULT_CATEGORIES];
+      const productCats = cats.filter(c => c !== "All");
+      const pSel = document.getElementById("pCategory");
+      const fSel = document.getElementById("filterCat");
+      if (pSel) {
+        const prev = pSel.value;
+        pSel.innerHTML = productCats.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+        if (prev && productCats.includes(prev)) pSel.value = prev;
+      }
+      if (fSel) {
+        const prev = fSel.value;
+        fSel.innerHTML = `<option value="ALL">All Categories</option>` + productCats.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+        if (prev && (prev === "ALL" || productCats.includes(prev))) fSel.value = prev;
+      }
+    }
+
+    function getConfig() {
+      try {
+        return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem("rrm_gh_cfg") || "{}") };
+      } catch {
+        return { ...DEFAULT_CFG };
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["products", "orders", "customers"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`tabContent${cap}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tabBtn${cap}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-[#5C0F1B] text-white shadow";
+        } else {
+          btn.className = "px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+      if (tab === "orders") renderOrdersTable();
+      if (tab === "customers") renderCustomersTable();
+    }
+
+    function updateTabCounts() {
+      document.getElementById("tabCountProducts").textContent = products.length;
+      document.getElementById("tabCountOrders").textContent = orders.length;
+      document.getElementById("tabCountCustomers").textContent = customers.length;
+    }
+
+    function resolvePreviewImg(src) {
+      if (!src || typeof src !== "string") return "";
+      const raw = src.trim();
+      if (!raw) return "";
+      if (/^(https?:|data:)/i.test(raw)) return raw;
+      const cfg = getConfig();
+      const clean = raw.replace(/^(?:\.\/|\/)+/, "");
+      return `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${clean}`;
+    }
+
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastIcon").textContent = type === "error" ? "❌" : (type === "success" ? "✅" : "ℹ️");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2800);
+    }
+
+    function setStatus(msg, isUnsaved = null, isLive = false) {
+      const bar = document.getElementById("statusBar");
+      document.getElementById("statusText").textContent = msg;
+      if (isLive) {
+        bar.className = "rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-900";
+      } else {
+        bar.className = "rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-900";
+      }
+      if (isUnsaved !== null) {
+        document.getElementById("unsavedBadge").classList.toggle("hidden", !isUnsaved);
+      }
+      try {
+        localStorage.setItem("rrm_preview_products", JSON.stringify(products));
+        localStorage.setItem("rrm_admin_orders", JSON.stringify(orders));
+        localStorage.setItem("rrm_admin_customers", JSON.stringify(customers));
+      } catch {}
+      updateTabCounts();
+    }
+
+    function autoGenerateId() {
+      if (document.getElementById("editIndex").value !== "-1") return;
+      const catEl = document.getElementById("pCategory");
+      if (!catEl) return;
+      const cat = catEl.value;
+      let prefix = "RR1", maxNum = 1000;
+      if (cat === "Ladies'") { prefix = "RR2"; maxNum = 2000; }
+      else if (cat === "Kids'") { prefix = "RR3"; maxNum = 3000; }
+      else if (cat === "School Uniforms" || cat === "Innerwear & Others") { prefix = "RR4"; maxNum = 4000; }
+
+      products.forEach(p => {
+        const id = String(p.sku || p.id || "").toUpperCase();
+        if (id.startsWith(prefix)) {
+          const num = parseInt(id.replace("RR", ""), 10);
+          if (!isNaN(num) && num >= maxNum) maxNum = num;
+        }
+      });
+      document.getElementById("pId").value = "RR" + (maxNum + 1);
+    }
+
+    function handlePhotoSelection(e) {
+      const files = Array.from(e.target.files || []);
+      const remaining = 5 - uploadedPhotos.length;
+      if (remaining <= 0) {
+        showToast("Max 5 photos hi upload ho sakti hain!", "error");
+        return;
+      }
+      files.slice(0, remaining).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          uploadedPhotos.push(ev.target.result);
+          renderPhotoPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    }
+
+    function removePhoto(idx) {
+      uploadedPhotos.splice(idx, 1);
+      renderPhotoPreviews();
+    }
+
+    function renderPhotoPreviews() {
+      document.getElementById("photoCounter").textContent = `${uploadedPhotos.length} / 5`;
+      document.getElementById("photoPreviewGrid").innerHTML = uploadedPhotos.map((src, i) => `
+        <div class="relative aspect-square rounded-lg overflow-hidden border border-slate-300 bg-slate-100">
+          <img src="${resolvePreviewImg(src)}" onerror="this.src='https://placehold.co/80x80/f1f5f9/64748b?text=RRM'" class="w-full h-full object-cover" alt="Photo ${i + 1}" />
+          ${i === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-black/70 text-amber-300 text-[9px] font-bold text-center py-0.5">COVER</span>` : ""}
+          <button type="button" onclick="removePhoto(${i})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center cursor-pointer">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const code = document.getElementById("pId").value.trim().toUpperCase();
+      const priceVal = Number(document.getElementById("pPrice").value) || 0;
+      const mrpVal = Number(document.getElementById("pMrp").value) || priceVal;
+      const sizesRaw = document.getElementById("pSizes").value.trim();
+
+      const item = {
+        sku: code,
+        id: code,
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCategory").value,
+        price: priceVal,
+        mrp: mrpVal >= priceVal ? mrpVal : priceVal,
+        sizes: sizesRaw ? sizesRaw.split(",").map(s => s.trim()).filter(Boolean) : [],
+        inStock: document.getElementById("pStock").value === "true",
+        isNew: document.getElementById("pIsNew").checked,
+        images: [...uploadedPhotos],
+        image: uploadedPhotos[0] || "",
+        description: document.getElementById("pDesc").value.trim()
+      };
+
+      if (idx >= 0) {
+        products[idx] = { ...products[idx], ...item };
+        setStatus(`✏️ "${item.name}" (${item.sku}) update ho gaya. Sync dabayein.`, true);
+        showToast("Product updated!", "success");
+      } else {
+        products.unshift(item);
+        setStatus(`➕ "${item.name}" (${item.sku}) list mein add ho gaya. Sync dabayein.`, true);
+        showToast("Product added!", "success");
+      }
+      resetForm();
+      renderTable();
+    }
+
+    function editProduct(idx) {
+      const p = products[idx];
+      if (!p) return;
+      document.getElementById("editIndex").value = idx;
+      document.getElementById("formTitle").textContent = "✏️ Product Edit Karein";
+      document.getElementById("submitBtn").textContent = "Update Product";
+      document.getElementById("pCategory").value = p.category || "Men's";
+      document.getElementById("pId").value = p.sku || p.id || "";
+      document.getElementById("pName").value = p.name || "";
+      document.getElementById("pPrice").value = p.price || 0;
+      document.getElementById("pMrp").value = p.mrp || p.price || 0;
+      document.getElementById("pSizes").value = Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || "");
+      document.getElementById("pStock").value = p.inStock === false ? "false" : "true";
+      document.getElementById("pIsNew").checked = Boolean(p.isNew);
+      document.getElementById("pDesc").value = p.description || "";
+      uploadedPhotos = Array.isArray(p.images) ? [...p.images] : (p.image ? [p.image] : []);
+      renderPhotoPreviews();
+      switchTab("products");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function askDeleteProduct(idx) {
+      const p = products[idx];
+      if (!p) return;
+      pendingDeleteIdx = idx;
+      document.getElementById("deleteModalText").textContent = `Kya aap "${p.name}" (${p.sku || p.id}) ko delete karna chahte hain?`;
+      document.getElementById("deleteModal").classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIdx = -1;
+      document.getElementById("deleteModal").classList.add("hidden");
+    }
+
+    function confirmDelete() {
+      if (pendingDeleteIdx >= 0) {
+        const removed = products.splice(pendingDeleteIdx, 1)[0];
+        setStatus(`🗑️ "${removed.name}" delete ho gaya.`, true);
+        showToast("Product deleted", "info");
+        renderTable();
+      }
+      closeDeleteModal();
+    }
+
+    function resetForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("pIsNew").checked = false;
+      document.getElementById("formTitle").textContent = "➕ Naya Product Add Karein";
+      document.getElementById("submitBtn").textContent = "Add Product to List";
+      uploadedPhotos = [];
+      renderPhotoPreviews();
+      syncCategoryDropdowns();
+      autoGenerateId();
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCat").value;
+      const tbody = document.getElementById("productTableBody");
+      let shown = 0;
+      const rows = [];
+
+      products.forEach((p, idx) => {
+        const sku = String(p.sku || p.id || "");
+        const name = String(p.name || "");
+        if (cat !== "ALL" && p.category !== cat) return;
+        if (q && !sku.toLowerCase().includes(q) && !name.toLowerCase().includes(q)) return;
+        shown++;
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+        const thumb = resolvePreviewImg(imgs[0]) || "https://placehold.co/80x80/f1f5f9/64748b?text=RRM";
+        const extra = imgs.length > 1 ? `<span class="absolute -bottom-1 -right-1 bg-slate-900 text-amber-300 text-[9px] font-bold px-1 rounded">+${imgs.length - 1}</span>` : "";
+        const inStock = p.inStock !== false;
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2.5">
+              <div class="relative w-11 h-11 shrink-0">
+                <img src="${thumb}" onerror="this.src='https://placehold.co/80x80/f1f5f9/64748b?text=RRM'" class="w-11 h-11 rounded-lg object-cover border border-slate-200 bg-slate-100" alt="${name}" />
+                ${extra}
+              </div>
+            </td>
+            <td class="p-2.5 font-mono font-bold text-[#5C0F1B] text-xs">${sku}</td>
+            <td class="p-2.5">
+              <div class="font-semibold text-slate-800">${name} ${p.isNew ? `<span class="ml-1 text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full">NEW</span>` : ""}</div>
+              <div class="text-[11px] text-slate-500">Sizes: ${Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || "-")}</div>
+            </td>
+            <td class="p-2.5 text-xs text-slate-600">${p.category || "-"}</td>
+            <td class="p-2.5 whitespace-nowrap">
+              <span class="font-bold text-slate-900">₹${p.price}</span>
+              ${p.mrp > p.price ? `<del class="text-[11px] text-slate-400 ml-1">₹${p.mrp}</del>` : ""}
+            </td>
+            <td class="p-2.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${inStock ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}">${inStock ? "In Stock" : "Out"}</span>
+            </td>
+            <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="editProduct(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
+              <button type="button" onclick="askDeleteProduct(${idx})" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold cursor-pointer">Del</button>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Koi product nahi mila.</td></tr>`;
+      document.getElementById("totalCount").textContent = `${shown} / ${products.length}`;
+      updateTabCounts();
+    }
+
+    // --- ORDERS FUNCTIONS ---
+    function renderOrdersTable() {
+      const q = document.getElementById("orderSearchBox").value.trim().toLowerCase();
+      const sf = document.getElementById("orderStatusFilter").value;
+      const tbody = document.getElementById("ordersTableBody");
+
+      let pending = 0, delivered = 0, totalVal = 0;
+      orders.forEach(o => {
+        if (o.status === "Pending" || o.status === "Confirmed" || o.status === "PENDING_WHATSAPP") pending++;
+        if (o.status === "Delivered") delivered++;
+        if (o.status !== "Cancelled") totalVal += Number(o.total || o.subtotal || 0);
+      });
+      document.getElementById("statOrdersTotal").textContent = orders.length;
+      document.getElementById("statOrdersPending").textContent = pending;
+      document.getElementById("statOrdersDelivered").textContent = delivered;
+      document.getElementById("statOrdersValue").textContent = `₹${totalVal}`;
+
+      const rows = [];
+      orders.forEach((o, idx) => {
+        if (sf !== "ALL" && o.status !== sf) return;
+        const blob = `${o.id} ${o.name} ${o.phone} ${o.pincode || ""} ${o.items || ""}`.toLowerCase();
+        if (q && !blob.includes(q)) return;
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2.5 whitespace-nowrap">
+              <div class="font-mono font-bold text-xs text-[#5C0F1B]">${o.id}</div>
+              <div class="text-[11px] text-slate-500">${o.date || o.created_at || "-"}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-semibold text-slate-800">${o.name || o.customer_name || "-"}</div>
+              <a href="https://wa.me/91${o.phone || o.customer_phone || ""}" target="_blank" class="text-[11px] text-emerald-700 font-semibold hover:underline">${o.phone || o.customer_phone || "-"}</a>
+            </td>
+            <td class="p-2.5 text-xs text-slate-600 max-w-[180px]">
+              <div class="truncate">${o.address || o.delivery_address || o.mode || "Store Pickup"}</div>
+              ${o.pincode ? `<div class="font-mono text-[10px] text-slate-500">PIN: ${o.pincode}</div>` : ""}
+            </td>
+            <td class="p-2.5 text-xs text-slate-700 max-w-[200px]">${o.items || o.items_json || "-"}</td>
+            <td class="p-2.5 font-bold text-slate-900 whitespace-nowrap">₹${o.total || o.subtotal || 0}</td>
+            <td class="p-2.5">
+              <select onchange="updateOrderStatus(${idx}, this.value)" class="px-2 py-1 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                ${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </td>
+            <td class="p-2.5 text-right whitespace-nowrap">
+              <button type="button" onclick="deleteOrder(${idx})" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold cursor-pointer">Del</button>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Abhi koi online order nahi hai. "+ Add Manual Order" se entry karein ya Fetch Live dabayein.</td></tr>`;
+      updateTabCounts();
+    }
+
+    function updateOrderStatus(idx, status) {
+      if (!orders[idx]) return;
+      orders[idx].status = status;
+      setStatus(`🛍️ Order ${orders[idx].id} status: ${status}`, true);
+      showToast(`Order ${status}`, "success");
+      renderOrdersTable();
+    }
+
+    function deleteOrder(idx) {
+      orders.splice(idx, 1);
+      setStatus("🗑️ Order deleted.", true);
+      renderOrdersTable();
+    }
+
+    function openAddOrderModal() { document.getElementById("addOrderModal").classList.remove("hidden"); }
+    function closeAddOrderModal() { document.getElementById("addOrderModal").classList.add("hidden"); }
+
+    function saveManualOrder(e) {
+      e.preventDefault();
+      const order = {
+        id: "ORD-" + Date.now().toString().slice(-5),
+        date: new Date().toLocaleDateString("en-IN"),
+        name: document.getElementById("ordName").value.trim(),
+        phone: document.getElementById("ordPhone").value.trim(),
+        address: document.getElementById("ordAddress").value.trim(),
+        pincode: document.getElementById("ordPincode").value.trim(),
+        items: document.getElementById("ordItems").value.trim(),
+        total: Number(document.getElementById("ordTotal").value) || 0,
+        mode: document.getElementById("ordMode").value,
+        status: "Pending"
+      };
+      orders.unshift(order);
+      setStatus(`🛍️ Naya order ${order.id} add ho gaya.`, true);
+      closeAddOrderModal();
+      e.target.reset();
+      renderOrdersTable();
+      showToast("Order added!", "success");
+    }
+
+    function exportOrdersExcel() {
+      if (!orders.length) {
+        showToast("Export karne ke liye koi order nahi hai!", "error");
+        return;
+      }
+      const rows = orders.map(o => ({
+        "Order ID": o.id || "",
+        "Date": o.date || o.created_at || "",
+        "Customer Name": o.name || o.customer_name || "",
+        "Phone": o.phone || o.customer_phone || "",
+        "Address": o.address || o.delivery_address || "",
+        "PIN Code": o.pincode || "",
+        "Mode": o.mode || "",
+        "Items": o.items || o.items_json || "",
+        "Total (INR)": Number(o.total || o.subtotal || 0),
+        "Status": o.status || "Pending"
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Online Orders");
+      const stamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `RRM_Online_Orders_${stamp}.xlsx`);
+      showToast("Orders Excel downloaded!", "success");
+    }
+
+    function exportOrdersJson() {
+      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "orders.json";
+      a.click();
+    }
+
+    function loadOrdersJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          orders = Array.isArray(parsed) ? parsed : [];
+          setStatus(`🛍️ ${orders.length} orders load ho gaye.`, true);
+          renderOrdersTable();
+          showToast("Orders loaded!", "success");
+        } catch { showToast("Invalid orders JSON!", "error"); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // --- CUSTOMERS FUNCTIONS ---
+    function renderCustomersTable() {
+      const q = document.getElementById("customerSearchBox").value.trim().toLowerCase();
+      const tbody = document.getElementById("customersTableBody");
+
+      const withAddr = customers.filter(c => c.address && c.address.trim()).length;
+      const uniquePins = new Set(customers.map(c => c.pincode).filter(Boolean)).size;
+      document.getElementById("statCustomersTotal").textContent = customers.length;
+      document.getElementById("statCustomersAddress").textContent = withAddr;
+      document.getElementById("statCustomersPins").textContent = uniquePins;
+
+      const rows = [];
+      customers.forEach((c, idx) => {
+        const blob = `${c.name} ${c.phone} ${c.address || ""} ${c.pincode || ""}`.toLowerCase();
+        if (q && !blob.includes(q)) return;
+
+        rows.push(`
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2.5 font-semibold text-slate-800">${c.name}</td>
+            <td class="p-2.5">
+              <a href="https://wa.me/91${c.phone}" target="_blank" class="font-mono text-xs text-emerald-700 font-bold hover:underline">${c.phone}</a>
+            </td>
+            <td class="p-2.5 text-xs text-slate-600">${c.address || "-"}</td>
+            <td class="p-2.5 font-mono text-xs text-slate-700">${c.pincode || "-"}</td>
+            <td class="p-2.5 text-xs text-slate-500 whitespace-nowrap">${c.lastLogin || "-"}</td>
+            <td class="p-2.5 text-right whitespace-nowrap">
+              <button type="button" onclick="deleteCustomer(${idx})" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold cursor-pointer">Del</button>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-sm">Abhi koi customer login record nahi hai.</td></tr>`;
+      updateTabCounts();
+    }
+
+    function deleteCustomer(idx) {
+      customers.splice(idx, 1);
+      setStatus("🗑️ Customer record deleted.", true);
+      renderCustomersTable();
+    }
+
+    function openAddCustomerModal() { document.getElementById("addCustomerModal").classList.remove("hidden"); }
+    function closeAddCustomerModal() { document.getElementById("addCustomerModal").classList.add("hidden"); }
+
+    function saveManualCustomer(e) {
+      e.preventDefault();
+      const phone = document.getElementById("cPhone").value.trim();
+      const existingIdx = customers.findIndex(c => c.phone === phone);
+      const record = {
+        name: document.getElementById("cName").value.trim(),
+        phone,
+        address: document.getElementById("cAddress").value.trim(),
+        pincode: document.getElementById("cPincode").value.trim(),
+        lastLogin: new Date().toLocaleString("en-IN")
+      };
+      if (existingIdx >= 0) customers[existingIdx] = record;
+      else customers.unshift(record);
+      setStatus(`👥 Customer "${record.name}" saved.`, true);
+      closeAddCustomerModal();
+      e.target.reset();
+      renderCustomersTable();
+      showToast("Customer saved!", "success");
+    }
+
+    function exportCustomersExcel() {
+      if (!customers.length) {
+        showToast("Export karne ke liye koi customer nahi hai!", "error");
+        return;
+      }
+      const rows = customers.map(c => ({
+        "Customer Name": c.name || "",
+        "Mobile Number": c.phone || "",
+        "Address": c.address || "",
+        "PIN Code": c.pincode || "",
+        "Last Login": c.lastLogin || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Customers");
+      const stamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `RRM_Customers_${stamp}.xlsx`);
+      showToast("Customers Excel downloaded!", "success");
+    }
+
+    function exportCustomersJson() {
+      const blob = new Blob([JSON.stringify(customers, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "customers.json";
+      a.click();
+    }
+
+    function loadCustomersJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          customers = Array.isArray(parsed) ? parsed : [];
+          setStatus(`👥 ${customers.length} customers load ho gaye.`, true);
+          renderCustomersTable();
+          showToast("Customers loaded!", "success");
+        } catch { showToast("Invalid customers JSON!", "error"); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // --- Excel / CSV Stock Sync ---
+    function handleStockExcelUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+          const stockMap = new Map();
+          rows.forEach(row => {
+            const keys = Object.keys(row);
+            const codeKey = keys.find(k => /code|sku|id|article|barcode/i.test(k));
+            const qtyKey = keys.find(k => /qty|quantity|stock|closing|bal/i.test(k));
+            if (!codeKey || !qtyKey) return;
+            const code = String(row[codeKey] || "").trim().toUpperCase();
+            if (!code) return;
+            const qty = Number(row[qtyKey]);
+            stockMap.set(code, !isNaN(qty) && qty > 0);
+          });
+
+          let matched = 0, inCount = 0, outCount = 0, missingOutCount = 0;
+          products.forEach(p => {
+            const key = String(p.sku || p.id || "").trim().toUpperCase();
+            if (stockMap.has(key)) {
+              matched++;
+              const status = stockMap.get(key);
+              p.inStock = status;
+              if (status) inCount++; else outCount++;
+            } else {
+              p.inStock = false;
+              outCount++;
+              missingOutCount++;
+            }
+          });
+
+          renderTable();
+          setStatus(`📊 Excel Stock applied: ${inCount} In Stock, ${outCount} Out (${missingOutCount} Excel mein nahi mile). Sync dabayein.`, true);
+          document.getElementById("stockSummaryBody").innerHTML = `
+            <p class="text-slate-700">Excel file mein total <strong>${rows.length}</strong> rows mili.</p>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="p-3 rounded-xl bg-slate-100"><div class="text-lg font-black text-slate-900">${matched}</div><div class="text-[11px] text-slate-500">Matched</div></div>
+              <div class="p-3 rounded-xl bg-emerald-50"><div class="text-lg font-black text-emerald-700">${inCount}</div><div class="text-[11px] text-emerald-600">In Stock</div></div>
+              <div class="p-3 rounded-xl bg-red-50"><div class="text-lg font-black text-red-700">${outCount}</div><div class="text-[11px] text-red-600">Out of Stock</div></div>
+            </div>
+            <p class="text-xs text-slate-500">Jo <strong>${missingOutCount}</strong> online products is Excel mein nahi mile, unhe list se hataya nahi gaya hai—sirf <strong>Out of Stock</strong> mark kiya gaya hai.</p>
+          `;
+          document.getElementById("stockSummaryModal").classList.remove("hidden");
+          showToast("Excel stock updated!", "success");
+        } catch (err) {
+          showToast("Excel read error: " + err.message, "error");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = "";
+    }
+
+    function closeStockSummary() { document.getElementById("stockSummaryModal").classList.add("hidden"); }
+
+    // --- Offline POS Daily Backup (.json) Stock Sync ---
+    function handlePosBackupUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const rows = Array.isArray(parsed)
+            ? parsed
+            : (parsed.products || parsed.items || parsed.inventory || parsed.stock || parsed.data || []);
+
+          if (!Array.isArray(rows) || !rows.length) {
+            showToast("POS backup mein product/stock list nahi mili!", "error");
+            return;
+          }
+
+          const stockMap = new Map();
+          rows.forEach(row => {
+            if (!row || typeof row !== "object") return;
+            const keys = Object.keys(row);
+            const codeVal = row.sku || row.id || row.code || row.barcode || row.articleCode || row.article
+              || (keys.find(k => /code|sku|id|article|barcode/i.test(k)) ? row[keys.find(k => /code|sku|id|article|barcode/i.test(k))] : "");
+            const code = String(codeVal || "").trim().toUpperCase();
+            if (!code) return;
+
+            let isInStock = true;
+            if (typeof row.inStock === "boolean") isInStock = row.inStock;
+            else {
+              const qtyKey = keys.find(k => /qty|quantity|stock|closing|bal|count/i.test(k));
+              const qtyVal = qtyKey !== undefined ? Number(row[qtyKey]) : NaN;
+              if (!isNaN(qtyVal)) isInStock = qtyVal > 0;
+            }
+            stockMap.set(code, isInStock);
+          });
+
+          let matched = 0, inCount = 0, outCount = 0, missingOutCount = 0;
+          products.forEach(p => {
+            const key = String(p.sku || p.id || "").trim().toUpperCase();
+            if (stockMap.has(key)) {
+              matched++;
+              const status = stockMap.get(key);
+              p.inStock = status;
+              if (status) inCount++; else outCount++;
+            } else {
+              p.inStock = false;
+              outCount++;
+              missingOutCount++;
+            }
+          });
+
+          renderTable();
+          setStatus(`🔄 POS Backup applied: ${inCount} In Stock, ${outCount} Out (${missingOutCount} backup mein nahi mile). Sync dabayein.`, true);
+          document.getElementById("stockSummaryBody").innerHTML = `
+            <p class="text-slate-700">POS Backup file mein total <strong>${rows.length}</strong> items mile.</p>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="p-3 rounded-xl bg-slate-100"><div class="text-lg font-black text-slate-900">${matched}</div><div class="text-[11px] text-slate-500">Matched</div></div>
+              <div class="p-3 rounded-xl bg-emerald-50"><div class="text-lg font-black text-emerald-700">${inCount}</div><div class="text-[11px] text-emerald-600">In Stock</div></div>
+              <div class="p-3 rounded-xl bg-red-50"><div class="text-lg font-black text-red-700">${outCount}</div><div class="text-[11px] text-red-600">Out of Stock</div></div>
+            </div>
+            <p class="text-xs text-slate-500">Jo <strong>${missingOutCount}</strong> online products is POS backup mein nahi mile, unhe list se hataya nahi gaya hai—sirf <strong>Out of Stock</strong> mark kiya gaya hai.</p>
+          `;
+          document.getElementById("stockSummaryModal").classList.remove("hidden");
+          showToast("POS backup synced!", "success");
+        } catch (err) {
+          showToast("POS Backup read error: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // --- D1 & GitHub Settings ---
+    function openSettings() {
+      const cfg = getConfig();
+      document.getElementById("d1Base").value = cfg.d1Base || "https://store.radharanimall.workers.dev";
+      document.getElementById("d1Token").value = cfg.d1Token || "";
+      document.getElementById("ghOwner").value = cfg.owner;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghBranch").value = cfg.branch;
+      document.getElementById("ghPath").value = cfg.path;
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettings() { document.getElementById("settingsModal").classList.add("hidden"); }
+
+    function saveSettings() {
+      const cfg = {
+        d1Base: (document.getElementById("d1Base").value.trim() || "https://store.radharanimall.workers.dev").replace(/\/+$/, ""),
+        d1Token: document.getElementById("d1Token").value.trim(),
+        owner: document.getElementById("ghOwner").value.trim(),
+        repo: document.getElementById("ghRepo").value.trim(),
+        branch: document.getElementById("ghBranch").value.trim() || "main",
+        path: document.getElementById("ghPath").value.trim() || "products.json",
+        token: document.getElementById("ghToken").value.trim()
+      };
+      localStorage.setItem("rrm_gh_cfg", JSON.stringify(cfg));
+      closeSettings();
+      showToast("Settings saved!", "success");
+      fetchFromD1();
+    }
+
+    // --- CLOUDFLARE D1 LIVE SYNC ---
+    async function fetchFromD1() {
+      const cfg = getConfig();
+      const base = (cfg.d1Base || "https://store.radharanimall.workers.dev").replace(/\/+$/, "");
+      setStatus("⏳ Cloudflare D1 se live products, orders aur customers fetch ho rahe hain...", null, false);
+      try {
+        const res = await fetch(`${base}/api/products?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d1Products = await res.json();
+        if (Array.isArray(d1Products) && d1Products.length > 0) {
+          products = d1Products.map(p => {
+            let parsedSizes = [];
+            try { parsedSizes = Array.isArray(p.sizes) ? p.sizes : JSON.parse(p.sizes || "[]"); } catch { parsedSizes = []; }
+            return {
+              sku: p.id,
+              id: p.id,
+              name: p.name || "",
+              category: p.category || "Men's",
+              price: Number(p.price || 0),
+              mrp: Number(p.mrp || p.price || 0),
+              sizes: parsedSizes,
+              inStock: Number(p.stock || 0) > 0,
+              isNew: Boolean(p.isNew),
+              images: p.image_url ? [p.image_url] : [],
+              image: p.image_url || "",
+              description: p.description || ""
+            };
+          });
+        }
+
+        if (cfg.d1Token) {
+          const ordRes = await fetch(`${base}/api/orders?t=${Date.now()}`, {
+            headers: { "Authorization": `Bearer ${cfg.d1Token}` }
+          });
+          if (ordRes.ok) {
+            const d1Orders = await ordRes.json();
+            if (Array.isArray(d1Orders)) {
+              orders = d1Orders.map(o => ({
+                id: o.id,
+                date: o.created_at || "",
+                name: o.customer_name || "",
+                phone: o.customer_phone || "",
+                address: o.delivery_address || "",
+                items: o.items_json || "",
+                total: Number(o.subtotal || 0),
+                status: o.status || "Pending"
+              }));
+            }
+          }
+
+          const custRes = await fetch(`${base}/api/customers?t=${Date.now()}`, {
+            headers: { "Authorization": `Bearer ${cfg.d1Token}` }
+          });
+          if (custRes.ok) {
+            const d1Customers = await custRes.json();
+            if (Array.isArray(d1Customers)) {
+              customers = d1Customers.map(c => ({
+                name: c.name || "",
+                phone: c.phone || "",
+                address: c.address || "",
+                pincode: c.pincode || "",
+                lastLogin: c.created_at || ""
+              }));
+            }
+          }
+        }
+
+        renderTable();
+        renderOrdersTable();
+        renderCustomersTable();
+        autoGenerateId();
+        setStatus(`✅ Live D1 Connected! ${d1Products.length} products, ${orders.length} orders, ${customers.length} customers loaded.`, false, true);
+        showToast("D1 Live data fetched!", "success");
+      } catch (err) {
+        setStatus("❌ D1 Fetch failed: " + err.message, null, false);
+        showToast("D1 Fetch failed: " + err.message, "error");
+      }
+    }
+
+    async function syncToD1() {
+      const cfg = getConfig();
+      const base = (cfg.d1Base || "https://store.radharanimall.workers.dev").replace(/\/+$/, "");
+      if (!cfg.d1Token) {
+        showToast("Pehle D1 Admin Token dalein!", "info");
+        openSettings();
+        return;
+      }
+      setStatus(`⏳ ${products.length} products Cloudflare D1 mein sync ho rahe hain...`, null, false);
+      try {
+        for (const p of products) {
+          const sku = String(p.sku || p.id || "ITEM").toUpperCase();
+          if (cfg.token && Array.isArray(p.images) && p.images.length) {
+            for (let i = 0; i < p.images.length; i++) {
+              if (typeof p.images[i] === "string" && p.images[i].startsWith("data:image/")) {
+                const path = `images/${sku}-${i + 1}.jpg`;
+                await uploadBase64ImageToGitHub(cfg, path, p.images[i]);
+                p.images[i] = path;
+              }
+            }
+            p.image = p.images[0] || "";
+          }
+
+          const imgUrl = (Array.isArray(p.images) && p.images[0]) ? p.images[0] : (p.image || "");
+          const safeImg = (typeof imgUrl === "string" && imgUrl.startsWith("data:image/")) ? "" : imgUrl;
+
+          const res = await fetch(`${base}/api/products`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${cfg.d1Token}`
+            },
+            body: JSON.stringify({
+              id: sku,
+              name: p.name || "",
+              category: p.category || "Men's",
+              price: Number(p.price || 0),
+              mrp: Number(p.mrp || p.price || 0),
+              stock: p.inStock === false ? 0 : 10,
+              sizes: Array.isArray(p.sizes) ? p.sizes : [],
+              image_url: safeImg,
+              description: p.description || ""
+            })
+          });
+          if (!res.ok) {
+            throw new Error(`${sku} save failed (HTTP ${res.status})`);
+          }
+        }
+
+        renderTable();
+        setStatus(`🎉 Sync Successful! Saare ${products.length} products Cloudflare D1 mein live save ho gaye.`, false, true);
+        showToast("Synced to Cloudflare D1!", "success");
+      } catch (err) {
+        setStatus("❌ D1 Sync failed: " + err.message, true, false);
+        showToast("D1 Sync failed: " + err.message, "error");
+      }
+    }
+
+    // --- GitHub Helpers (Optional photo / config upload) ---
+    async function uploadBase64ImageToGitHub(cfg, repoPath, dataUrl) {
+      const base64 = dataUrl.split(",")[1];
+      let sha = undefined;
+      const checkRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${repoPath}?ref=${cfg.branch}&t=${Date.now()}`, {
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
+      });
+      if (checkRes.ok) sha = (await checkRes.json()).sha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${repoPath}`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Upload image ${repoPath}`, content: base64, sha, branch: cfg.branch })
+      });
+      if (!putRes.ok) throw new Error(`Image upload failed (${repoPath})`);
+      return repoPath;
+    }
+
+    async function putGitHubJson(cfg, path, payload, message) {
+      let sha = undefined;
+      const checkRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?ref=${cfg.branch}&t=${Date.now()}`, {
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" }
+      });
+      if (checkRes.ok) sha = (await checkRes.json()).sha;
+      const putRes = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          content: btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2)))),
+          sha,
+          branch: cfg.branch
+        })
+      });
+      if (!putRes.ok) throw new Error(`${path} sync failed (HTTP ${putRes.status})`);
+      return (await putRes.json()).content.sha;
+    }
+
+    // --- Export / Import JSON ---
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(products, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "products.json";
+      a.click();
+    }
+
+    function loadLocalJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          products = Array.isArray(parsed) ? parsed : (parsed.products || []);
+          renderTable();
+          setStatus(`📂 Local file se ${products.length} items load ho gaye.`, true);
+          showToast("JSON loaded!", "success");
+        } catch { showToast("Invalid JSON file!", "error"); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    // --- Store Settings (A-to-Z Site Config) ---
+    function renderHeroSlidesEditor() {
+      document.getElementById("cfgHeroSlidesWrap").innerHTML = storeConfig.heroSlides.map((s, i) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-slate-700">Slide ${i + 1}</div>
+            ${storeConfig.heroSlides.length > 1 ? `<button type="button" onclick="removeHeroSlide(${i})" class="text-[11px] font-semibold text-red-600 hover:underline cursor-pointer">Remove Slide</button>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
+            <label class="relative aspect-[16/7] sm:aspect-[16/9] rounded-lg border-2 border-dashed border-slate-300 hover:border-[#9a3412] bg-white overflow-hidden flex items-center justify-center cursor-pointer transition">
+              ${s.image
+                ? `<img src="${resolvePreviewImg(s.image)}" class="w-full h-full object-cover" alt="Hero Slide ${i + 1}" />`
+                : `<span class="text-[11px] font-semibold text-slate-500 text-center px-2">📸 Banner Photo<br/>Upload Karein</span>`
+              }
+              <input type="file" accept="image/*" class="hidden" onchange="handleHeroImageUpload(event, ${i})" />
+            </label>
+            <div class="sm:col-span-2 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="hsTag_${i}" value="${(s.tag || "").replace(/"/g, "&quot;")}" oninput="syncHeroSlideDraft(${i})" placeholder="Tag (e.g. Festive)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+                <input id="hsCta_${i}" value="${(s.cta || "").replace(/"/g, "&quot;")}" oninput="syncHeroSlideDraft(${i})" placeholder="Button Text" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <input id="hsTitle_${i}" value="${(s.title || "").replace(/"/g, "&quot;")}" oninput="syncHeroSlideDraft(${i})" placeholder="Banner Title" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+              <input id="hsSub_${i}" value="${(s.subtitle || "").replace(/"/g, "&quot;")}" oninput="syncHeroSlideDraft(${i})" placeholder="Banner Subtitle" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+          ${s.image ? `<div class="text-right"><button type="button" onclick="clearHeroImage(${i})" class="text-[11px] font-semibold text-slate-500 hover:text-red-600 cursor-pointer">✕ Remove Photo</button></div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function syncHeroSlideDraft(i) {
+      if (!storeConfig.heroSlides[i]) return;
+      storeConfig.heroSlides[i].tag = document.getElementById(`hsTag_${i}`)?.value || "";
+      storeConfig.heroSlides[i].cta = document.getElementById(`hsCta_${i}`)?.value || "";
+      storeConfig.heroSlides[i].title = document.getElementById(`hsTitle_${i}`)?.value || "";
+      storeConfig.heroSlides[i].subtitle = document.getElementById(`hsSub_${i}`)?.value || "";
+    }
+
+    function handleHeroImageUpload(e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { storeConfig.heroSlides[idx].image = ev.target.result; renderHeroSlidesEditor(); };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function clearHeroImage(idx) { storeConfig.heroSlides[idx].image = ""; renderHeroSlidesEditor(); }
+    function addHeroSlide() {
+      storeConfig.heroSlides.push({ tag: "New Offer", title: "Special Collection", subtitle: "Explore latest arrivals at Radha Rani Mall.", category: "All", cta: "Shop Now", image: "" });
+      renderHeroSlidesEditor();
+    }
+    function removeHeroSlide(idx) { storeConfig.heroSlides.splice(idx, 1); renderHeroSlidesEditor(); }
+
+    function updateCatIconSizePreview(val) {
+      const size = Number(val) || 40;
+      storeConfig.categoryIconSize = size;
+      document.getElementById("cfgCatIconSizeVal").textContent = `${size}px`;
+      renderCategoryIconsEditor();
+    }
+
+    function renderCategoryIconsEditor() {
+      const wrap = document.getElementById("cfgCatIconsWrap");
+      if (!wrap) return;
+      if (!Array.isArray(storeConfig.categories) || !storeConfig.categories.length) {
+        storeConfig.categories = [...DEFAULT_CATEGORIES];
+      }
+      if (!storeConfig.categoryIcons) storeConfig.categoryIcons = {};
+      const size = Number(storeConfig.categoryIconSize) || 40;
+
+      wrap.innerHTML = storeConfig.categories.map((cat, idx) => {
+        const src = storeConfig.categoryIcons[cat] || "";
+        const isDefault = DEFAULT_CATEGORIES.includes(cat);
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center gap-2 text-center">
+            <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+              ${src
+                ? `<img src="${resolvePreviewImg(src)}" onerror="this.src='https://placehold.co/80x80/f1f5f9/64748b?text=RRM'" class="w-full h-full object-cover" alt="${cat.replace(/"/g, "&quot;")}" />`
+                : `<span class="text-[10px] font-extrabold text-slate-400">ICON</span>`
+              }
+            </div>
+            <input type="text" value="${cat.replace(/"/g, "&quot;")}" onchange="renameCategory(${idx}, this.value)" placeholder="Category Name" class="w-full px-2 py-1 text-xs font-bold text-center rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30" />
+            <div class="flex flex-wrap items-center justify-center gap-1.5 w-full">
+              <label class="px-2.5 py-1 rounded-lg bg-[#5C0F1B] hover:bg-[#7A1625] text-white text-[10px] font-bold cursor-pointer">
+                📸 ${src ? "Change" : "Upload"}
+                <input type="file" accept="image/*" class="hidden" onchange="handleCategoryIconUpload(event, ${idx})" />
+              </label>
+              ${src ? `<button type="button" onclick="clearCategoryIcon(${idx})" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold cursor-pointer">Clear</button>` : ""}
+              ${!isDefault ? `<button type="button" onclick="removeCategory(${idx})" class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold cursor-pointer">Del</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renameCategory(idx, newNameRaw) {
+      const oldName = storeConfig.categories[idx];
+      const newName = String(newNameRaw || "").trim();
+      if (!newName || newName === oldName) {
+        renderCategoryIconsEditor();
+        return;
+      }
+      if (storeConfig.categories.includes(newName)) {
+        showToast("Yeh category name pehle se maujood hai!", "error");
+        renderCategoryIconsEditor();
+        return;
+      }
+      storeConfig.categories[idx] = newName;
+      storeConfig.categoryIcons[newName] = storeConfig.categoryIcons[oldName] || "";
+      delete storeConfig.categoryIcons[oldName];
+      syncCategoryDropdowns();
+      renderCategoryIconsEditor();
+      showToast(`Renamed to "${newName}"`);
+    }
+
+    function addNewCategory() {
+      const base = "New Category";
+      let candidate = base;
+      let n = 1;
+      while (storeConfig.categories.includes(candidate)) {
+        candidate = `${base} ${n++}`;
+      }
+      storeConfig.categories.push(candidate);
+      storeConfig.categoryIcons[candidate] = "";
+      syncCategoryDropdowns();
+      renderCategoryIconsEditor();
+      showToast(`"${candidate}" add ho gaya — naam aur photo edit karein`);
+    }
+
+    function removeCategory(idx) {
+      const cat = storeConfig.categories[idx];
+      if (!cat || DEFAULT_CATEGORIES.includes(cat)) return;
+      storeConfig.categories.splice(idx, 1);
+      delete storeConfig.categoryIcons[cat];
+      syncCategoryDropdowns();
+      renderCategoryIconsEditor();
+      showToast(`"${cat}" removed`);
+    }
+
+    function handleCategoryIconUpload(e, idx) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const cat = storeConfig.categories[idx];
+      if (!cat) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (!storeConfig.categoryIcons) storeConfig.categoryIcons = {};
+        storeConfig.categoryIcons[cat] = ev.target.result;
+        renderCategoryIconsEditor();
+        showToast(`${cat} icon photo ready!`);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function clearCategoryIcon(idx) {
+      const cat = storeConfig.categories[idx];
+      if (!cat) return;
+      storeConfig.categoryIcons[cat] = "";
+      renderCategoryIconsEditor();
+    }
+
+    function openStoreConfig() {
+      document.getElementById("cfgStoreName").value = storeConfig.storeName;
+      document.getElementById("cfgWhatsapp").value = storeConfig.whatsapp;
+      document.getElementById("cfgAddress").value = storeConfig.address;
+      document.getElementById("cfgTiming").value = storeConfig.timing;
+      document.getElementById("cfgApkUrl").value = storeConfig.apkUrl;
+      document.getElementById("cfgDeliveryCharge").value = storeConfig.deliveryCharge;
+      document.getElementById("cfgFreeDelivery").value = storeConfig.freeDeliveryThreshold;
+
+      const iconSz = Number(storeConfig.categoryIconSize) || 40;
+      document.getElementById("cfgCatIconSize").value = iconSz;
+      document.getElementById("cfgCatIconSizeVal").textContent = `${iconSz}px`;
+
+      renderHeroSlidesEditor();
+      renderCategoryIconsEditor();
+      document.getElementById("storeConfigModal").classList.remove("hidden");
+    }
+
+    function closeStoreConfig() { document.getElementById("storeConfigModal").classList.add("hidden"); }
+
+    async function saveStoreConfig() {
+      const updatedSlides = storeConfig.heroSlides.map((s, i) => ({
+        ...s,
+        tag: document.getElementById(`hsTag_${i}`)?.value.trim() || s.tag || "",
+        cta: document.getElementById(`hsCta_${i}`)?.value.trim() || s.cta || "",
+        title: document.getElementById(`hsTitle_${i}`)?.value.trim() || s.title || "",
+        subtitle: document.getElementById(`hsSub_${i}`)?.value.trim() || s.subtitle || ""
+      }));
+
+      storeConfig = {
+        storeName: document.getElementById("cfgStoreName").value.trim(),
+        whatsapp: document.getElementById("cfgWhatsapp").value.trim(),
+        address: document.getElementById("cfgAddress").value.trim(),
+        timing: document.getElementById("cfgTiming").value.trim(),
+        apkUrl: document.getElementById("cfgApkUrl").value.trim(),
+        deliveryCharge: Number(document.getElementById("cfgDeliveryCharge").value) || 0,
+        freeDeliveryThreshold: Number(document.getElementById("cfgFreeDelivery").value) || 0,
+        categories: Array.isArray(storeConfig.categories) && storeConfig.categories.length ? storeConfig.categories : [...DEFAULT_CATEGORIES],
+        categoryIconSize: Number(document.getElementById("cfgCatIconSize")?.value) || 40,
+        categoryIcons: storeConfig.categoryIcons || {},
+        heroSlides: updatedSlides
+      };
+      try { localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig)); } catch {}
+      syncCategoryDropdowns();
+
+      const cfg = getConfig();
+      if (!cfg.token) {
+        closeStoreConfig();
+        showToast("Store settings locally saved! GitHub Token dalkar store-config.json sync karein.", "success");
+        return;
+      }
+      try {
+        for (let i = 0; i < storeConfig.heroSlides.length; i++) {
+          const img = storeConfig.heroSlides[i].image;
+          if (typeof img === "string" && img.startsWith("data:image/")) {
+            const heroPath = `images/hero-${i + 1}.jpg`;
+            await uploadBase64ImageToGitHub(cfg, heroPath, img);
+            storeConfig.heroSlides[i].image = heroPath;
+          }
+        }
+        if (storeConfig.categoryIcons) {
+          for (const cat of storeConfig.categories) {
+            const img = storeConfig.categoryIcons[cat];
+            if (typeof img === "string" && img.startsWith("data:image/")) {
+              const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+              const iconPath = `images/cat-${slug}.jpg`;
+              await uploadBase64ImageToGitHub(cfg, iconPath, img);
+              storeConfig.categoryIcons[cat] = iconPath;
+            }
+          }
+        }
+        try { localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig)); } catch {}
+        await putGitHubJson(cfg, "store-config.json", storeConfig, "Update store-config.json, categories & icons");
+        closeStoreConfig();
+        showToast("store-config.json & icons synced to GitHub!", "success");
+      } catch (err) {
+        showToast("Failed to sync store-config.json: " + err.message, "error");
+      }
+    }
+
+    function downloadStoreConfigJson() {
+      const blob = new Blob([JSON.stringify(storeConfig, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "store-config.json";
+      a.click();
+    }
+
+    // Initialize App
+    window.addEventListener("load", () => {
+      try {
+        const savedCfg = localStorage.getItem("rrm_store_config");
+        if (savedCfg) storeConfig = { ...storeConfig, ...JSON.parse(savedCfg) };
+      } catch {}
+      try {
+        const cached = localStorage.getItem("rrm_preview_products");
+        products = cached ? JSON.parse(cached) : [...SAMPLE_PRODUCTS];
+      } catch { products = [...SAMPLE_PRODUCTS]; }
+      try {
+        const cachedOrders = localStorage.getItem("rrm_admin_orders");
+        if (cachedOrders) orders = JSON.parse(cachedOrders);
+      } catch {}
+      try {
+        const cachedCust = localStorage.getItem("rrm_admin_customers");
+        if (cachedCust) customers = JSON.parse(cachedCust);
+      } catch {}
+
+      syncCategoryDropdowns();
+      renderTable();
+      renderOrdersTable();
+      renderCustomersTable();
+      autoGenerateId();
+    });
+  </script>
+</body>
+</html>
