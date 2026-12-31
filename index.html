@@ -980,7 +980,10 @@
                 <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s.replace(/'/g, "\\'")}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
                 ${colors.length ? `<div class="flex flex-wrap gap-1">${colors.slice(0, 4).map(c => `<button type="button" onclick="selectCardColor('${p.sku}','${c.replace(/'/g, "\\'")}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-semibold border ${c===activeColor?"bg-amber-100 text-maroon border-gold":"bg-cream text-gray-700 border-gray-200"}">${c}</button>`).join("")}</div>` : ""}
               </div>
-              <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out"}</button>
+                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();buyNowFromCard('${p.sku}')" class="rounded-lg text-[11px] font-extrabold py-1.5 transition ${inStock ? "bg-gold hover:bg-gold-light text-navy-dark active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? `Buy at ₹${p.price}` : "Out of Stock"}</button>
+              </div>
             </div>
           </article>`;
       }).join("");
@@ -1124,6 +1127,12 @@
       const p = PRODUCTS.find(x => x.sku === modalSku);
       if (!p || p.inStock === false) { showToast("This item is out of stock"); return; }
       addItemToCart(p, modalSize, modalQty, modalColor); closeProductModal(true); openCart();
+    }
+    function buyNowFromCard(sku) {
+      const p = PRODUCTS.find(x => x.sku === sku);
+      if (!p || p.inStock === false) { showToast("This item is out of stock"); return; }
+      addItemToCart(p, getCardSize(p), 1, getCardColor(p));
+      openCart();
     }
     function shareModalProduct() {
       const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
