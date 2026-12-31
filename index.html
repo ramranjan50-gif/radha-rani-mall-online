@@ -136,7 +136,7 @@
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 space-y-2">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <input id="searchInput" type="search" oninput="renderProducts()" placeholder="Search garment or SKU (RR1001)..." class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-navy focus:outline-none focus:ring-2 focus:ring-maroon" />
+          <input id="searchInput" type="search" oninput="renderProducts()" placeholder="Search garment, color, or SKU (RR1001)..." class="w-full rounded-xl border border-gray-300 bg-white pl-3 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-navy focus:outline-none focus:ring-2 focus:ring-maroon" />
           <button type="button" onclick="document.getElementById('searchInput').value='';renderProducts();" aria-label="Clear search" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-maroon text-xs font-bold">✕</button>
         </div>
         <select id="sortSelect" onchange="renderProducts()" aria-label="Sort products" class="rounded-xl border border-gray-300 bg-white px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-navy shrink-0">
@@ -351,10 +351,10 @@
         <input id="custName" type="text" autocomplete="name" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Customer Name *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Phone Number (10 digits) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Store Pickup (Free)</button>
-          <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Local Delivery</button>
+          <button type="button" id="modePickupBtn" onclick="setDeliveryMode('Store Pickup')" class="rounded-xl border-2 border-maroon bg-maroon-soft text-maroon py-2 text-[11px] font-bold">Store Pickup (Free)</button>
+          <button type="button" id="modeDeliveryBtn" onclick="setDeliveryMode('Local Delivery (Mehandia)')" class="rounded-xl border-2 border-gray-200 bg-white text-gray-600 py-2 text-[11px] font-bold">Local Delivery</button>
         </div>
-        <div id="addressFieldWrap" class="space-y-2">
+        <div id="addressFieldWrap" class="hidden space-y-2">
           <textarea id="custAddress" rows="2" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="Delivery Address (Area / Landmark) *" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
           <input id="custPincode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" oninput="saveCustomerInfo();updateReceiptPreview()" placeholder="PIN Code (6 digits)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
         </div>
@@ -378,8 +378,8 @@
         <span class="text-maroon text-sm">Total: <span id="cartTotalAmount">₹0</span></span>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 whitespace-nowrap active:scale-95 transition">Order on WhatsApp</button>
-        <button id="cartBuyBtn" type="button" onclick="buyNowFromCart()" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5 whitespace-nowrap active:scale-95 transition">Buy at ₹0</button>
+        <button type="button" onclick="orderOnWhatsApp()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Order on WhatsApp</button>
+        <button type="button" onclick="copyOrderMessage(true)" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm py-2.5 active:scale-95 transition">Copy Message</button>
       </div>
     </div>
   </aside>
@@ -439,6 +439,14 @@
               <button type="button" onclick="openSizeChart()" class="text-xs font-bold text-maroon underline">Size Chart</button>
             </div>
             <div id="modalSizes" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="modalColorsWrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-navy">Select Color</span>
+              <span id="modalSelectedColorLabel" class="text-[11px] font-bold text-maroon"></span>
+            </div>
+            <div id="modalColors" class="flex flex-wrap gap-2"></div>
           </div>
 
           <div class="flex items-center justify-between gap-3 pt-2 border-t border-gray-100">
@@ -537,9 +545,10 @@
 
     let PRODUCTS = [];
     let activeCategory = "All", activePriceFilter = "all", wishlistOnly = false;
-    let wishlist = [], recentSkus = [], cardSelectedSizes = {}, cart = [];
-    let deliveryMode = "Local Delivery (Mehandia)", paymentMode = "COD / Pay at Store";
-    let modalSku = null, modalSize = null, modalQty = 1, modalImgIdx = 0;
+    let wishlist = [], recentSkus = {}, cardSelectedSizes = {}, cardSelectedColors = {}, cart = [];
+    recentSkus = [];
+    let deliveryMode = "Store Pickup", paymentMode = "COD / Pay at Store";
+    let modalSku = null, modalSize = null, modalColor = "", modalQty = 1, modalImgIdx = 0;
     let deferredPwaPrompt = null, pushedProductHistory = false, scrollTimer = null, heroIdx = 0;
     let currentCustomerId = null;
 
@@ -615,19 +624,24 @@
         class="w-full h-full ${fitClass} bg-white select-none" />`;
     }
 
+    function parseListField(val, fallback = []) {
+      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed)) return parsed.map(x => String(x).trim()).filter(Boolean);
+        } catch (_) {}
+        return val.split(",").map(x => x.trim()).filter(Boolean);
+      }
+      return fallback;
+    }
+
     function normalizeProduct(raw) {
       const sku = String(raw.sku || raw.id || "").trim();
       const price = Number(raw.price || 0);
       const mrp = Number(raw.mrp || price);
-      let sizes = ["Free"];
-      if (Array.isArray(raw.sizes) && raw.sizes.length) {
-        sizes = raw.sizes;
-      } else if (typeof raw.sizes === "string" && raw.sizes.trim()) {
-        try {
-          const parsed = JSON.parse(raw.sizes);
-          if (Array.isArray(parsed) && parsed.length) sizes = parsed;
-        } catch (_) {}
-      }
+      const sizes = parseListField(raw.sizes, ["Free"]);
+      const colors = parseListField(raw.colors, []);
       const inStock = raw.inStock !== undefined ? raw.inStock !== false : (raw.stock !== undefined ? Number(raw.stock) > 0 : true);
       return {
         sku,
@@ -637,7 +651,8 @@
         mrp: mrp >= price ? mrp : price,
         isNew: Boolean(raw.isNew),
         inStock,
-        sizes,
+        sizes: sizes.length ? sizes : ["Free"],
+        colors,
         description: String(raw.description || "Available at Radha Rani Mall, Mehandia showroom."),
         image: raw.image || raw.image_url || "",
         photo: raw.photo || "",
@@ -679,10 +694,10 @@
       } catch (err) {
         if (isBlobPreview) {
           PRODUCTS = [
-            { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: true, inStock: true, sizes: ["S","M","L","XL"], description: "Premium cotton formal shirt.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1001", images: [] },
-            { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, inStock: false, sizes: ["S","M","L","XL"], description: "Festive silk blend kurta.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1002", images: [] },
-            { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 2999, isNew: true, inStock: true, sizes: ["Free"], description: "Traditional Banarasi saree.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR2001", images: [] },
-            { sku: "RR4001", name: "School Uniform Set", category: "School Uniforms", price: 650, mrp: 850, isNew: false, inStock: true, sizes: ["24","26","28","30"], description: "Regular fit school uniform.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR4001", images: [] }
+            { sku: "RR1001", name: "Royal Cotton Formal Shirt", category: "Men's", price: 799, mrp: 1299, isNew: true, inStock: true, sizes: ["S","M","L","XL"], colors: ["White","Sky Blue"], description: "Premium cotton formal shirt.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1001", images: [] },
+            { sku: "RR1002", name: "Festive Silk Blend Kurta", category: "Men's", price: 1199, mrp: 1899, isNew: true, inStock: false, sizes: ["S","M","L","XL"], colors: ["Maroon","Gold"], description: "Festive silk blend kurta.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR1002", images: [] },
+            { sku: "RR2001", name: "Banarasi Zari Saree", category: "Ladies'", price: 1899, mrp: 2999, isNew: true, inStock: true, sizes: ["Free"], colors: ["Red","Gold"], description: "Traditional Banarasi saree.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR2001", images: [] },
+            { sku: "RR4001", name: "School Uniform Set", category: "School Uniforms", price: 650, mrp: 850, isNew: false, inStock: true, sizes: ["24","26","28","30"], colors: ["Coffee","Grey"], description: "Regular fit school uniform.", image: "https://placehold.co/400x530/f1f5f9/5C0F1B?text=RR4001", images: [] }
           ].map(normalizeProduct);
           renderCategoryPills();
           renderProducts();
@@ -739,7 +754,7 @@
         if (data.phone) document.getElementById("custPhone").value = data.phone;
         if (data.address) document.getElementById("custAddress").value = data.address;
         if (data.pincode) document.getElementById("custPincode").value = data.pincode;
-        if (data.deliveryMode) deliveryMode = data.deliveryMode;
+        if (data.deliveryMode) setDeliveryMode(data.deliveryMode, false);
         if (data.paymentMode) setPaymentMode(data.paymentMode, false);
         updateHeaderLoginUI(data.name || "");
       } catch (_) {}
@@ -787,7 +802,7 @@
             res = await fetch(`${D1_API_BASE}/api/auth/register`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name, phone, password, address, pincode })
+              body: JSON.stringify({ name, phone, password, address: `${address}${pincode ? ` - ${pincode}` : ""}` })
             });
           }
           if (res.ok) {
@@ -825,7 +840,7 @@
         const c = JSON.parse(localStorage.getItem(STORAGE_KEY_CART) || "[]");
         const w = JSON.parse(localStorage.getItem(STORAGE_KEY_WISHLIST) || "[]");
         const r = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT) || "[]");
-        if (Array.isArray(c)) cart = c.map(i => ({ ...i, image: normalizeImagePath(i.image) }));
+        if (Array.isArray(c)) cart = c.map(i => ({ ...i, image: normalizeImagePath(i.image), color: i.color || "" }));
         if (Array.isArray(w)) wishlist = w;
         if (Array.isArray(r)) recentSkus = r;
       } catch (_) {}
@@ -896,6 +911,11 @@
     function getDefaultSize(p) { return p.sizes.includes("M") ? "M" : p.sizes[0]; }
     function getCardSize(p) { return cardSelectedSizes[p.sku] || getDefaultSize(p); }
     function selectCardSize(sku, s, e) { if (e) e.stopPropagation(); cardSelectedSizes[sku] = s; renderProducts(); }
+
+    function getDefaultColor(p) { return Array.isArray(p.colors) && p.colors.length ? p.colors[0] : ""; }
+    function getCardColor(p) { return cardSelectedColors[p.sku] || getDefaultColor(p); }
+    function selectCardColor(sku, c, e) { if (e) e.stopPropagation(); cardSelectedColors[sku] = c; renderProducts(); }
+
     function isWishlisted(sku) { return wishlist.includes(sku); }
     function toggleWishlist(sku, e) {
       if (e) e.stopPropagation();
@@ -986,7 +1006,7 @@
         (!wishlistOnly || isWishlisted(p.sku)) &&
         (activeCategory === "All" || p.category === activeCategory) &&
         pf.check(p) &&
-        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.colors || []).some(c => c.toLowerCase().includes(q)))
       );
       if (sort === "price-asc") list.sort((a,b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a,b) => b.price - a.price);
@@ -998,6 +1018,8 @@
       document.getElementById("productGrid").innerHTML = list.map(p => {
         const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
         const activeSize = getCardSize(p);
+        const colors = Array.isArray(p.colors) ? p.colors : [];
+        const activeColor = getCardColor(p);
         const inStock = p.inStock !== false;
         return `
           <article onclick="openProductModal('${p.sku}')" class="cursor-pointer bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col hover:border-gold active:scale-[0.99] transition">
@@ -1018,12 +1040,10 @@
                   </div>
                   <span class="text-[9px] font-extrabold ${inStock ? "text-emerald-700" : "text-red-600"}">${inStock ? "● In Stock" : "● Out of Stock"}</span>
                 </div>
-                <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
+                <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s.replace(/'/g, "\\'")}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
+                ${colors.length ? `<div class="flex flex-wrap gap-1">${colors.slice(0, 4).map(c => `<button type="button" onclick="selectCardColor('${p.sku}','${c.replace(/'/g, "\\'")}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-semibold border ${c===activeColor?"bg-amber-100 text-maroon border-gold":"bg-cream text-gray-700 border-gray-200"}">${c}</button>`).join("")}</div>` : ""}
               </div>
-              <div class="grid grid-cols-2 gap-1">
-                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[10px] sm:text-[11px] font-bold py-1.5 whitespace-nowrap transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "Add to Cart" : "Out"}</button>
-                <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();buyNowCard('${p.sku}')" class="w-full rounded-lg text-[10px] sm:text-[11px] font-bold py-1.5 whitespace-nowrap transition ${inStock ? "bg-gold hover:bg-gold-light text-navy-dark active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? `Buy at ₹${p.price}` : "Out"}</button>
-              </div>
+              <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>
             </div>
           </article>`;
       }).join("");
@@ -1131,7 +1151,8 @@
       document.getElementById("modalItemTotal").textContent = `₹${total}`;
       document.getElementById("stickyQtyLabel").textContent = modalQty;
       document.getElementById("stickyTotalLabel").textContent = `₹${total}`;
-      const waMsg = `Hello Radha Rani Mall, I would like to enquire about ${p.name} (${p.sku}, Size: ${modalSize}, Qty: ${modalQty}, ₹${total}).`;
+      const colorPart = modalColor ? `, Color: ${modalColor}` : "";
+      const waMsg = `Hello Radha Rani Mall, I would like to enquire about ${p.name} (${p.sku}, Size: ${modalSize}${colorPart}, Qty: ${modalQty}, ₹${total}).`;
       const href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waMsg);
       document.getElementById("modalWhatsappDirect").href = href;
       document.getElementById("stickyWhatsappBtn").href = href;
@@ -1145,6 +1166,8 @@
       const skuChanged = modalSku !== sku;
       modalSku = sku;
       if (skuChanged || !modalSize || !p.sizes.includes(modalSize)) modalSize = getCardSize(p);
+      const colors = Array.isArray(p.colors) ? p.colors : [];
+      if (skuChanged || (modalColor && !colors.includes(modalColor))) modalColor = getCardColor(p);
       if (wasClosed || skuChanged) modalQty = 1;
       modalImgIdx = imgIdx;
 
@@ -1171,7 +1194,17 @@
       syncModalGalleryState(p, modalImgIdx, false);
       requestAnimationFrame(() => { track.scrollLeft = modalImgIdx * track.clientWidth; });
 
-      document.getElementById("modalSizes").innerHTML = p.sizes.map(s => `<button type="button" onclick="selectModalSize('${s}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 ${s===modalSize?"bg-maroon text-white border-maroon":"bg-white text-navy border-gray-200"}">${s}</button>`).join("");
+      document.getElementById("modalSizes").innerHTML = p.sizes.map(s => `<button type="button" onclick="selectModalSize('${s.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 ${s===modalSize?"bg-maroon text-white border-maroon":"bg-white text-navy border-gray-200"}">${s}</button>`).join("");
+
+      const colorsWrap = document.getElementById("modalColorsWrap");
+      if (colors.length) {
+        colorsWrap.classList.remove("hidden");
+        document.getElementById("modalSelectedColorLabel").textContent = modalColor || colors[0];
+        document.getElementById("modalColors").innerHTML = colors.map(c => `<button type="button" onclick="selectModalColor('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 ${c===modalColor?"bg-amber-100 text-maroon border-gold":"bg-white text-navy border-gray-200"}">${c}</button>`).join("");
+      } else {
+        colorsWrap.classList.add("hidden");
+      }
+
       renderRelatedProducts(p);
       recordRecentlyViewed(p.sku);
 
@@ -1190,6 +1223,7 @@
     }
 
     function selectModalSize(size) { modalSize = size; const p = PRODUCTS.find(x => x.sku === modalSku); if (p) { openProductModal(modalSku, modalImgIdx, false); } }
+    function selectModalColor(color) { modalColor = color; cardSelectedColors[modalSku] = color; const p = PRODUCTS.find(x => x.sku === modalSku); if (p) { openProductModal(modalSku, modalImgIdx, false); } }
     function hideProductViewDom() {
       document.getElementById("productModalBackdrop").classList.add("hidden");
       document.body.classList.remove("overflow-hidden");
@@ -1205,24 +1239,20 @@
       pushedProductHistory = false;
       hideProductViewDom();
     }
-    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } else { showToast("This item is out of stock"); } }
+    function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty, modalColor); closeProductModal(true); } else { showToast("This item is out of stock"); } }
     function shareModalProduct() {
       const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return;
-      const text = `${p.name} (${p.sku}) x${modalQty} - ₹${p.price * modalQty} | Radha Rani Mall, Mehandia`;
+      const colorPart = modalColor ? `, Color: ${modalColor}` : "";
+      const text = `${p.name} (${p.sku}) - ${modalSize}${colorPart} x${modalQty} - ₹${p.price * modalQty} | Radha Rani Mall, Mehandia`;
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     }
 
-    function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p && p.inStock !== false) addItemToCart(p, getCardSize(p), 1); }
-    function buyNowCard(sku) {
-      const p = PRODUCTS.find(x => x.sku === sku);
-      if (!p || p.inStock === false) return;
-      addItemToCart(p, getCardSize(p), 1);
-      openCart();
-    }
-    function addItemToCart(p, size, qty) {
+    function quickAddToCart(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) addItemToCart(p, getCardSize(p), 1, getCardColor(p)); }
+    function addItemToCart(p, size, qty, color = "") {
       const img = getProductImages(p)[0] || "";
-      const ex = cart.find(i => i.sku === p.sku && i.size === size);
-      if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: img, size, qty });
+      const chosenColor = color || getDefaultColor(p) || "";
+      const ex = cart.find(i => i.sku === p.sku && i.size === size && (i.color || "") === chosenColor);
+      if (ex) ex.qty += qty; else cart.push({ sku: p.sku, name: p.name, price: p.price, image: img, size, color: chosenColor, qty });
       saveState(); updateCartUI(); showToast(`${p.sku} (×${qty}) added to cart`);
     }
     function changeCartQty(idx, delta) {
@@ -1246,8 +1276,6 @@
       document.getElementById("cartSubtotalAmount").textContent = `₹${subtotal}`;
       document.getElementById("cartDeliveryCharge").textContent = deliveryCharge ? `₹${deliveryCharge}` : "Free (₹0)";
       document.getElementById("cartTotalAmount").textContent = `₹${total}`;
-      const buyBtn = document.getElementById("cartBuyBtn");
-      if (buyBtn) buyBtn.textContent = `Buy at ₹${total}`;
       const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
       document.getElementById("freeDeliveryFill").style.width = `${pct}%`;
       document.getElementById("freeDeliveryPct").textContent = `${pct}%`;
@@ -1261,7 +1289,7 @@
             <img src="${normalizeImagePath(i.image)}" alt="${i.name}" onerror="handleImgError(this, '')" class="w-11 h-14 rounded-lg object-cover shrink-0 bg-cream" />
             <div class="min-w-0">
               <div class="truncate"><b>${i.name}</b> <span class="font-mono">(${i.sku})</span></div>
-              <div class="text-[11px] text-gray-500">Size: ${i.size} • ₹${i.price * i.qty}</div>
+              <div class="text-[11px] text-gray-500">Size: ${i.size}${i.color ? ` • Color: ${i.color}` : ""} • ₹${i.price * i.qty}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -1303,7 +1331,7 @@
         "RADHA RANI MALL — ORDER RECEIPT",
         "Dulari Market, 1st Floor, Madhusarwa Road, Mehandia, Bihar",
         "Hours: 9:00 AM – 7:00 PM • WA: 9939946997",
-        ...cart.map((i,idx) => `${idx+1}. ${i.name} (${i.sku}) - ${i.size} x${i.qty} = ₹${i.price*i.qty}`),
+        ...cart.map((i,idx) => `${idx+1}. ${i.name} (${i.sku}) - ${i.size}${i.color ? ` / ${i.color}` : ""} x${i.qty} = ₹${i.price*i.qty}`),
         `Subtotal: ₹${subtotal} | Delivery: ₹${deliveryCharge} | Total: ₹${total}`,
         `Mode: ${deliveryMode} | Payment: ${paymentMode}`,
         `Customer: ${document.getElementById("custName").value.trim() || "-"} (${document.getElementById("custPhone").value.trim() || "-"})`
@@ -1314,15 +1342,19 @@
       return lines.join("\n");
     }
     function updateReceiptPreview() { if (cart.length) document.getElementById("receiptText").textContent = buildReceiptText(); }
-    async function submitOrderToD1(status = "PENDING_WHATSAPP") {
+    async function orderOnWhatsApp() {
+      if (!cart.length) return;
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const addr = document.getElementById("custAddress").value.trim();
       const pin = document.getElementById("custPincode").value.trim();
+      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
+      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
       saveCustomerInfo();
+
       const { subtotal, total } = getTotals();
       try {
-        const res = await fetch(`${D1_API_BASE}/api/orders`, {
+        await fetch(`${D1_API_BASE}/api/orders`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1332,43 +1364,13 @@
             delivery_address: deliveryMode === "Store Pickup" ? "Store Pickup (Mehandia)" : `${addr}${pin ? ` - ${pin}` : ""}`,
             items: cart,
             subtotal: total || subtotal,
-            status,
+            status: "PENDING_WHATSAPP",
             payment_method: paymentMode
           })
         });
-        return res.ok;
-      } catch (_) {
-        return false;
-      }
-    }
-    async function orderOnWhatsApp() {
-      if (!cart.length) return;
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const addr = document.getElementById("custAddress").value.trim();
-      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
-      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
-      await submitOrderToD1("PENDING_WHATSAPP");
+      } catch (_) {}
+
       window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReceiptText()), "_blank", "noopener,noreferrer");
-    }
-    async function buyNowFromCart() {
-      if (!cart.length) return;
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const addr = document.getElementById("custAddress").value.trim();
-      if (!name || !phone) { showToast("Please enter your name and phone number"); return; }
-      if (deliveryMode !== "Store Pickup" && !addr) { showToast("Please enter your delivery address"); return; }
-      const { total } = getTotals();
-      const saved = await submitOrderToD1("CONFIRMED");
-      if (!saved) {
-        showToast("Could not place order. Please try again.");
-        return;
-      }
-      cart = [];
-      saveState();
-      updateCartUI();
-      closeCart();
-      showToast(`Order placed successfully for ₹${total}!`);
     }
     function copyOrderMessage(showMsg = true) {
       if (!cart.length) return;
@@ -1384,7 +1386,6 @@
 
     loadSavedState();
     restoreCustomerInfo();
-    setDeliveryMode(deliveryMode, false);
     renderHero();
     renderCategoryPills();
     updateCartUI();
