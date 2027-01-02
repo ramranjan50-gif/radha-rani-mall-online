@@ -1935,14 +1935,14 @@ handlePosBackupUpload = async function (ev) {
     const rows = Array.isArray(d) ? d : (d.products || d.items || d.inventory || d.stock || []);
     const qty = new Map(), known = new Set();
     for (const row of rows) {
-      const qk = Object.keys(row).find(k => /^(stock|qty|quantity|current_?stock|closing_?stock|closing|balance)$/i.test(k));
-      const q = qk ? Number(row[qk]) : NaN;
+      const q = rowQty(row);
       for (const c of new Set([row.sku, row.code, row.productCode, row.barcode, row.articleCode, row.article, row.id].map(norm).filter(Boolean))) {
         // same code ki kai size/rows ho to jodo; qty na mile to product rakho
         if (!Number.isNaN(q)) known.add(c);
         qty.set(c, (qty.get(c) || 0) + (Number.isNaN(q) ? 1 : Math.max(q, 0)));
       }
     }
+    if (!known.size) return alert("Backup mein stock quantity ka field nahi pehchana, isliye kuch delete nahi kiya. Fields: " + Object.keys(rows[0] || {}).join(", "));
     const matched = products.filter(p => qty.has(keyOf(p))).length;
     if (!matched) return alert("Ek bhi product code match nahi hua. Galat file ho sakti hai, isliye kuch delete nahi kiya.");
     const gone = products.filter(p => !(qty.get(keyOf(p)) > 0));
@@ -2035,6 +2035,29 @@ uploadBase64ImageToGitHub = async function (cfg, path, url) {
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
   return rawUpload(cfg, path, c.toDataURL("image/jpeg", .82));
 };
+</script>
+<script>
+// Row ya uske size/variant list se stock nikalo (na mile to NaN)
+function rowQty(row) {
+  const key = Object.keys(row).find(k => /^(current|closing|available|total|in)?[_ ]?(stock|qty|quantity|balance)([_ ]?(qty|quantity|in[_ ]?hand))?$|^closing$/i.test(k) && row[k] !== "" && !Number.isNaN(Number(row[k])));
+  if (key) return Math.max(0, Number(row[key]));
+  const parts = row.variants || row.sizes;
+  if (Array.isArray(parts)) {
+    const n = parts.filter(x => x && typeof x === "object").map(rowQty).filter(x => !Number.isNaN(x));
+    if (n.length) return n.reduce((a, b) => a + b, 0);
+  }
+  return NaN;
+}
+function deleteOutOfStock() {
+  const out = p => p.inStock === false || p.qty === 0;
+  const gone = products.filter(out);
+  if (!gone.length) return alert("Koi out of stock product nahi hai.");
+  if (!confirm(`${gone.length} out of stock products delete karein? Pehle backup download hoga.`)) return;
+  downloadJsonBackup(); markRemoved(gone);
+  products = products.filter(p => !out(p));
+  resetForm(); dirty(`${gone.length} delete hue.`);
+}
+$t("tl").insertAdjacentHTML("beforebegin", '<button onclick="deleteOutOfStock()">🗑 Saare out of stock delete karein</button>');
 </script>
 </body>
 </html>
