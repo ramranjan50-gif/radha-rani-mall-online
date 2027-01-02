@@ -2077,8 +2077,9 @@ handlePosBackupUpload = async function (ev) {
         mrp: pick(r, "mrp", "MRP"),
         sizes: [].concat(pick(r, "sizes", "size", "variants")).map(x => x && typeof x === "object" ? x.size : x).filter(Boolean).join(", "),
         colors: [].concat(pick(r, "colors", "color", "colour")).filter(Boolean).join(", "),
-        category: pick(r, "division", "Division", "divisionName", "category", "categoryName", "department")
+        category: divisionOf(r, data)
       }))));
+      if (rows[0] && !rows.some(r => divisionOf(r, data))) alert("Division field nahi mila. Is message ka screenshot bhejein.\nProduct fields: " + Object.keys(rows[0]).join(", ") + "\nBackup fields: " + Object.keys(data.data || data).join(", "));
     } catch { showToast("POS details save nahi ho payi", "error"); }
   }
   return posUpload(ev);
@@ -2099,6 +2100,18 @@ function setCategory(div) {
     showToast(`Nayi category "${div}" judi. Store Settings Save karein`, "info");
   }
   if (opt) sel.value = opt.value;
+}
+// Division: naam, object ya ID (divisions list se) kisi bhi roop mein ho
+function divisionOf(r, data) {
+  const key = Object.keys(r).find(k => /div/i.test(k) && r[k] !== "" && r[k] != null)
+    || Object.keys(r).find(k => /^(category|categoryname|categoryid|department|dept)$/i.test(k) && r[k]);
+  if (!key) return "";
+  let v = r[key];
+  if (typeof v === "object") return v.name || v.title || "";
+  const d = data.data || data;
+  const list = Object.entries(d).find(([k, x]) => (/div/i.test(key) ? /div/i : /categor|depart|dept/i).test(k) && Array.isArray(x))?.[1];
+  const hit = list?.find(x => x && String(x.id ?? x.code) === String(v));
+  return String(hit ? (hit.name || hit.title || v) : v);
 }
 function fillFromPos() {
   if ($t("editIndex").value !== "-1") return;
