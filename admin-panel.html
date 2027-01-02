@@ -2077,24 +2077,37 @@ handlePosBackupUpload = async function (ev) {
         mrp: pick(r, "mrp", "MRP"),
         sizes: [].concat(pick(r, "sizes", "size", "variants")).map(x => x && typeof x === "object" ? x.size : x).filter(Boolean).join(", "),
         colors: [].concat(pick(r, "colors", "color", "colour")).filter(Boolean).join(", "),
-        category: pick(r, "category", "categoryName", "department")
+        category: pick(r, "division", "Division", "divisionName", "category", "categoryName", "department")
       }))));
     } catch { showToast("POS details save nahi ho payi", "error"); }
   }
   return posUpload(ev);
 };
+// POS ka division = product manager ki category
+function setCategory(div) {
+  if (!div) return;
+  const plain = s => s.toLowerCase().replace(/[^a-z]/g, "").replace(/s$/, "");
+  const sel = $t("pCategory"), opts = [...sel.options], d = div.toLowerCase();
+  const group = /school|uniform/.test(d) ? "school" : /ladies|lady|women/.test(d) ? "ladie" : /kid|boy|girl|child/.test(d) ? "kid" : /\bmen|gent/.test(d) ? "men" : "";
+  let opt = opts.find(o => plain(o.value) === plain(div)) || (group && opts.find(o => plain(o.value).startsWith(group)));
+  if (!opt) {
+    // naya division: category list mein jod do
+    storeConfig.categories = [...new Set([...(storeConfig.categories || DEFAULT_CATEGORIES), div])];
+    localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig));
+    syncCategoryDropdowns();
+    opt = [...sel.options].find(o => o.value === div);
+    showToast(`Nayi category "${div}" judi. Store Settings Save karein`, "info");
+  }
+  if (opt) sel.value = opt.value;
+}
 function fillFromPos() {
   if ($t("editIndex").value !== "-1") return;
   const code = norm($t("pId").value);
   const r = readList("rrm_pos_catalog").find(x => x.codes.includes(code));
   if (!r) return code && showToast("Ye code POS backup mein nahi mila", "info");
   const set = (id, v) => { if (v !== "") $t(id).value = v; };
-  set("pName", r.name); set("pPrice", r.price); set("pMrp", r.mrp || r.price); set("pSizes", r.sizes); set("pColors", r.colors);
-  const c = String(r.category).toLowerCase();
-  const word = ["school", "lad", "women", "kid", "men"].find(w => c.includes(w));
-  const opt = [...$t("pCategory").options].find(o => o.value.toLowerCase() === c)
-    || [...$t("pCategory").options].find(o => word && o.value.toLowerCase().startsWith(word === "women" ? "lad" : word));
-  if (opt) $t("pCategory").value = opt.value;
+  set("pName", r.name); set("pPrice", r.mrp || r.price); $t("pMrp").value = ""; set("pSizes", r.sizes); set("pColors", r.colors);
+  setCategory(String(r.category).trim());
   showToast("POS se details bhar di gayi", "success");
 }
 $t("pId").addEventListener("change", fillFromPos);
