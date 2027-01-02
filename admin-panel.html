@@ -2060,5 +2060,46 @@ function deleteOutOfStock() {
 }
 $t("tl").insertAdjacentHTML("beforebegin", '<button onclick="deleteOutOfStock()">🗑 Saare out of stock delete karein</button>');
 </script>
+<script>
+// POS backup yaad rakho, barcode/code dalte hi form bhar do
+const pick = (r, ...keys) => { for (const k of keys) if (r[k] != null && r[k] !== "") return r[k]; return ""; };
+const posUpload = handlePosBackupUpload;
+handlePosBackupUpload = async function (ev) {
+  const file = ev.target.files?.[0];
+  if (file) {
+    try {
+      const data = JSON.parse(await file.text()), d = data.data || data;
+      const rows = Array.isArray(d) ? d : (d.products || d.items || d.inventory || d.stock || []);
+      localStorage.setItem("rrm_pos_catalog", JSON.stringify(rows.map(r => ({
+        codes: [r.sku, r.code, r.productCode, r.barcode, r.articleCode].map(norm).filter(Boolean),
+        name: pick(r, "name", "productName", "itemName", "title"),
+        price: pick(r, "price", "sellingPrice", "salePrice", "sp", "rate"),
+        mrp: pick(r, "mrp", "MRP"),
+        sizes: [].concat(pick(r, "sizes", "size", "variants")).map(x => x && typeof x === "object" ? x.size : x).filter(Boolean).join(", "),
+        colors: [].concat(pick(r, "colors", "color", "colour")).filter(Boolean).join(", "),
+        category: pick(r, "category", "categoryName", "department")
+      }))));
+    } catch { showToast("POS details save nahi ho payi", "error"); }
+  }
+  return posUpload(ev);
+};
+function fillFromPos() {
+  if ($t("editIndex").value !== "-1") return;
+  const code = norm($t("pId").value);
+  const r = readList("rrm_pos_catalog").find(x => x.codes.includes(code));
+  if (!r) return code && showToast("Ye code POS backup mein nahi mila", "info");
+  const set = (id, v) => { if (v !== "") $t(id).value = v; };
+  set("pName", r.name); set("pPrice", r.price); set("pMrp", r.mrp || r.price); set("pSizes", r.sizes); set("pColors", r.colors);
+  const c = String(r.category).toLowerCase();
+  const word = ["school", "lad", "women", "kid", "men"].find(w => c.includes(w));
+  const opt = [...$t("pCategory").options].find(o => o.value.toLowerCase() === c)
+    || [...$t("pCategory").options].find(o => word && o.value.toLowerCase().startsWith(word === "women" ? "lad" : word));
+  if (opt) $t("pCategory").value = opt.value;
+  showToast("POS se details bhar di gayi", "success");
+}
+$t("pId").addEventListener("change", fillFromPos);
+$t("pId").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fillFromPos(); } });
+$t("pId").addEventListener("focus", e => e.target.select());
+</script>
 </body>
 </html>
