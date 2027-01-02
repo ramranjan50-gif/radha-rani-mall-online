@@ -91,7 +91,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="pCategory" class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+              <label for="pCategory" class="block text-xs font-semibold text-slate-600 mb-1">Division *</label>
               <select id="pCategory" onchange="autoGenerateId()" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#9a3412]/30 focus:border-[#9a3412]"></select>
             </div>
             <div>
@@ -193,7 +193,7 @@
                 <th class="p-2.5 rounded-l-lg">Photo</th>
                 <th class="p-2.5">SKU</th>
                 <th class="p-2.5">Product</th>
-                <th class="p-2.5">Category</th>
+                <th class="p-2.5">Division</th>
                 <th class="p-2.5">Price</th>
                 <th class="p-2.5">Stock</th>
                 <th class="p-2.5 rounded-r-lg text-right">Action</th>
@@ -619,7 +619,7 @@
       }
       if (fSel) {
         const prev = fSel.value;
-        fSel.innerHTML = `<option value="ALL">All Categories</option>` + productCats.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+        fSel.innerHTML = `<option value="ALL">All Divisions</option>` + productCats.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
         if (prev && (prev === "ALL" || productCats.includes(prev))) fSel.value = prev;
       }
     }
@@ -2077,7 +2077,8 @@ handlePosBackupUpload = async function (ev) {
         mrp: pick(r, "mrp", "MRP"),
         sizes: [].concat(pick(r, "sizes", "size", "variants")).map(x => x && typeof x === "object" ? x.size : x).filter(Boolean).join(", "),
         colors: [].concat(pick(r, "colors", "color", "colour")).filter(Boolean).join(", "),
-        category: divisionOf(r, data)
+        category: divisionOf(r, data),
+        raw: Object.entries(r).filter(([k, v]) => !/image|photo/i.test(k)).map(([k, v]) => `${k}: ${JSON.stringify(v)?.slice(0, 30)}`).join(" | ").slice(0, 600)
       }))));
       if (rows[0] && !rows.some(r => divisionOf(r, data))) alert("Division field nahi mila. Is message ka screenshot bhejein.\nProduct fields: " + Object.keys(rows[0]).join(", ") + "\nBackup fields: " + Object.keys(data.data || data).join(", "));
     } catch { showToast("POS details save nahi ho payi", "error"); }
@@ -2103,7 +2104,7 @@ function setCategory(div) {
 }
 // Division: naam, object ya ID (divisions list se) kisi bhi roop mein ho
 function divisionOf(r, data) {
-  const key = Object.keys(r).find(k => /div/i.test(k) && r[k] !== "" && r[k] != null)
+  const key = Object.keys(r).find(k => /division|^div/i.test(k) && r[k] !== "" && r[k] != null)
     || Object.keys(r).find(k => /^(category|categoryname|categoryid|department|dept)$/i.test(k) && r[k]);
   if (!key) return "";
   let v = r[key];
@@ -2121,6 +2122,9 @@ function fillFromPos() {
   const set = (id, v) => { if (v !== "") $t(id).value = v; };
   set("pName", r.name); set("pPrice", r.mrp || r.price); $t("pMrp").value = ""; set("pSizes", r.sizes); set("pColors", r.colors);
   setCategory(String(r.category).trim());
+  let info = $t("posInfo");
+  if (!info) { info = document.createElement("p"); info.id = "posInfo"; info.style.cssText = "font-size:12px;color:#92400e;word-break:break-word;margin:4px 0"; $t("productForm").prepend(info); }
+  info.textContent = r.category ? `POS division: ${r.category}` : `POS division nahi mila. Is line ka screenshot bhejein: ${r.raw || "POS backup dobara upload karein"}`;
   showToast("POS se details bhar di gayi", "success");
 }
 $t("pId").addEventListener("change", fillFromPos);
