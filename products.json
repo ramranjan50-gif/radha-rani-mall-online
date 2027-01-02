@@ -1,79 +1,7 @@
 {
-  "updatedAt": "2027-01-02T09:04:28.663Z",
+  "updatedAt": "2027-01-02T10:14:01.219Z",
   "removed": [],
   "products": [
-    {
-      "sku": "RR41135",
-      "id": "RR41135",
-      "name": "Pant",
-      "category": "Uniform",
-      "price": 499,
-      "mrp": 549,
-      "sizes": [
-        "20"
-      ],
-      "colors": [
-        "Black"
-      ],
-      "inStock": true,
-      "isNew": false,
-      "images": [
-        "images/RR41135-1798880053464-1.jpg",
-        "images/RR41135-1798880061438-2.jpg",
-        "images/RR41135-1798880077697-3.jpg",
-        "images/RR41135-1798880100757-4.jpg"
-      ],
-      "image": "images/RR41135-1798880053464-1.jpg",
-      "description": ""
-    },
-    {
-      "sku": "RR41147",
-      "id": "RR41147",
-      "name": "Pant",
-      "category": "Uniform",
-      "price": 499,
-      "mrp": 499,
-      "sizes": [
-        "20"
-      ],
-      "colors": [
-        "Coffee"
-      ],
-      "inStock": true,
-      "isNew": false,
-      "images": [
-        "images/RR41147-1798879915934-1.jpg",
-        "images/RR41147-1798879923285-2.jpg",
-        "images/RR41147-1798879930043-3.jpg",
-        "images/RR41147-1798879959025-4.jpg"
-      ],
-      "image": "images/RR41147-1798879915934-1.jpg",
-      "description": "",
-      "qty": 1
-    },
-    {
-      "sku": "RR11004",
-      "id": "RR11004",
-      "name": "Formal Shirt",
-      "category": "Men's",
-      "price": 399,
-      "mrp": 449,
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL"
-      ],
-      "colors": [],
-      "inStock": true,
-      "isNew": false,
-      "images": [
-        "images/RR11004-1.jpg"
-      ],
-      "image": "images/RR11004-1.jpg",
-      "description": "",
-      "qty": 6
-    },
     {
       "sku": "RR41192",
       "id": "RR41192",
@@ -90,14 +18,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41192-1.jpg",
-        "images/RR41192-1798879294206-2.jpg",
-        "images/RR41192-1798879305412-3.jpg",
-        "images/RR41192-1798879317186-4.jpg"
+        "images/RR41192-1.jpg"
       ],
       "image": "images/RR41192-1.jpg",
-      "description": "",
-      "qty": 10
+      "description": ""
     },
     {
       "sku": "RR41181",
@@ -115,14 +39,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41181-1.jpg",
-        "images/RR41181-1798879353064-2.jpg",
-        "images/RR41181-1798879366137-3.jpg",
-        "images/RR41181-1798879378850-4.jpg"
+        "images/RR41181-1.jpg"
       ],
       "image": "images/RR41181-1.jpg",
-      "description": "",
-      "qty": 10
+      "description": ""
     },
     {
       "sku": "RR41092",
@@ -140,15 +60,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41092-1.jpg",
-        "images/RR41092-1798879402012-2.jpg",
-        "images/RR41092-1798879414057-3.jpg",
-        "images/RR41092-1798879429211-4.jpg",
-        "images/RR41092-1798879448051-5.jpg"
+        "images/RR41092-1.jpg"
       ],
       "image": "images/RR41092-1.jpg",
-      "description": "",
-      "qty": 33
+      "description": ""
     },
     {
       "sku": "RR41102",
@@ -166,14 +81,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41102-1.jpg",
-        "images/RR41102-1798879986509-2.jpg",
-        "images/RR41102-1798880122960-3.jpg",
-        "images/RR41102-1798880659017-4.jpg"
+        "images/RR41102-1.jpg"
       ],
       "image": "images/RR41102-1.jpg",
-      "description": "",
-      "qty": 10
+      "description": ""
     },
     {
       "sku": "RR41159",
@@ -191,13 +102,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41159-1.jpg",
-        "images/RR41159-1798879998026-2.jpg",
-        "images/RR41159-1798880004312-3.jpg"
+        "images/RR41159-1.jpg"
       ],
       "image": "images/RR41159-1.jpg",
-      "description": "",
-      "qty": 9
+      "description": ""
     },
     {
       "sku": "RR41090",
@@ -215,21 +123,18 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "images/RR41090-1.jpg",
-        "images/RR41090-1798880011466-2.jpg",
-        "images/RR41090-1798880018209-3.jpg"
+        "images/RR41090-1.jpg"
       ],
       "image": "images/RR41090-1.jpg",
-      "description": "",
-      "qty": 9
+      "description": ""
     },
     {
-      "sku": "RR11003",
-      "id": "RR11003",
-      "name": "Slim-Fit Stretch Denim Jeans",
+      "sku": "RR11004",
+      "id": "RR11004",
+      "name": "Oversized Cotton T-Shirt",
       "category": "Men's",
-      "price": 1099,
-      "mrp": 1699,
+      "price": 649,
+      "mrp": 1099,
       "sizes": [
         "S",
         "M",
@@ -240,13 +145,32 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "./images/RR1003-1.jpg",
-        "images/RR11003-1798880049772-2.jpg",
-        "images/RR11003-1798880056402-3.jpg"
+        "./images/RR1004-1.jpg"
       ],
-      "image": "./images/RR1003-1.jpg",
-      "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching.",
-      "qty": 2
+      "image": "./images/RR1004-1.jpg",
+      "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck."
+    },
+    {
+      "sku": "RR11005",
+      "id": "RR11005",
+      "name": "Printed Oversized T-Shirt",
+      "category": "Men's",
+      "price": 749,
+      "mrp": 1299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "./images/RR1005-1.jpg"
+      ],
+      "image": "./images/RR1005-1.jpg",
+      "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders."
     },
     {
       "sku": "RR11002",
@@ -265,13 +189,10 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "./images/RR1002-1.jpg",
-        "images/RR11002-1798880076639-2.jpg",
-        "images/RR11002-1798880084165-3.jpg"
+        "./images/RR1002-1.jpg"
       ],
       "image": "./images/RR1002-1.jpg",
-      "description": "Art silk blend festive kurta with subtle zari placket.",
-      "qty": 6
+      "description": "Art silk blend festive kurta with subtle zari placket."
     },
     {
       "sku": "RR11001",
@@ -290,13 +211,32 @@
       "inStock": true,
       "isNew": false,
       "images": [
-        "./images/RR1001-1.jpg",
-        "images/RR11001-1798880108311-2.jpg",
-        "images/RR11001-1798880116621-3.jpg"
+        "./images/RR1001-1.jpg"
       ],
       "image": "./images/RR1001-1.jpg",
-      "description": "100% combed cotton formal shirt with structured collar and button placket.",
-      "qty": 5
+      "description": "100% combed cotton formal shirt with structured collar and button placket."
+    },
+    {
+      "sku": "RR11003",
+      "id": "RR11003",
+      "name": "shirt",
+      "category": "Men's",
+      "price": 299,
+      "mrp": 449,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR11003-1.jpg"
+      ],
+      "image": "images/RR11003-1.jpg",
+      "description": "hsafhjgfyf"
     }
   ]
 }
