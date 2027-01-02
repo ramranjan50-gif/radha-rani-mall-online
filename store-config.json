@@ -11,7 +11,7 @@
     "Men's",
     "Ladies'",
     "Kids'",
-    "School Uniforms"
+    "Uniform"
   ],
   "categoryIconSize": 40,
   "categoryIcons": {
@@ -19,7 +19,7 @@
     "Men's": "images/cat-men-s.jpg",
     "Ladies'": "images/cat-ladies.jpg",
     "Kids'": "images/cat-kids.jpg",
-    "School Uniforms": "images/cat-school-uniforms.jpg"
+    "Uniform": "images/cat-school-uniforms.jpg"
   },
   "heroSlides": [
     {
