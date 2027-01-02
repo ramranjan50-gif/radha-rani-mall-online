@@ -1,4 +1,4 @@
-/<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -458,6 +458,7 @@
             <div class="flex gap-2">
               <button type="button" onclick="shareModalProduct()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5">Share</button>
               <button type="button" onclick="addFromModal()" class="rounded-xl bg-navy hover:bg-maroon text-white text-xs sm:text-sm font-bold px-5 py-2.5">Add to Cart</button>
+<button type="button" onclick="buyFromModal()" class="buy-modal rounded-xl bg-maroon text-white text-xs sm:text-sm font-bold px-5 py-2.5">Buy</button>
             </div>
           </div>
 
@@ -495,6 +496,7 @@
         <div class="flex items-center gap-2">
           <a id="stickyWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5">WhatsApp</a>
           <button type="button" onclick="addFromModal()" class="rounded-xl bg-navy hover:bg-maroon text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5">Add to Cart</button>
+<button type="button" onclick="buyFromModal()" class="buy-modal rounded-xl bg-maroon text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5">Buy</button>
         </div>
       </div>
     </div>
@@ -1064,7 +1066,7 @@
                 </div>
                 <div class="flex flex-wrap gap-1">${p.sizes.slice(0, 5).map(s => `<button type="button" onclick="selectCardSize('${p.sku}','${s}',event)" class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${s===activeSize?"bg-maroon text-white border-maroon":"bg-gray-50 text-navy border-gray-200"}">${s}</button>`).join("")}</div>
               </div>
-              <button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="w-full rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>
+              <div class="flex flex-wrap gap-1"><button type="button" ${inStock ? "" : "disabled"} onclick="event.stopPropagation();quickAddToCart('${p.sku}')" class="flex-1 rounded-lg text-[11px] font-bold py-1.5 transition ${inStock ? "bg-navy hover:bg-maroon text-white active:scale-95" : "bg-gray-200 text-gray-500 cursor-not-allowed"}">${inStock ? "+ Add" : "Out of Stock"}</button>${inStock ? `<button type="button" onclick="event.stopPropagation();buyNow('${p.sku}')" class="flex-1 rounded-lg text-[11px] font-bold py-1.5 bg-maroon text-white active:scale-95">Buy at ₹${p.price}</button>` : ""}</div>
             </div>
           </article>`;
       }).join("");
@@ -1176,6 +1178,7 @@
       const href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waMsg);
       document.getElementById("modalWhatsappDirect").href = href;
       document.getElementById("stickyWhatsappBtn").href = href;
+      document.querySelectorAll(".buy-modal").forEach(b => { b.textContent = `Buy at ₹${total}`; b.classList.toggle("hidden", p.inStock === false); });
     }
     function changeModalQty(delta) { const p = PRODUCTS.find(x => x.sku === modalSku); if (!p) return; modalQty = Math.max(1, modalQty + delta); updateModalQtyUI(p); }
 
@@ -1245,6 +1248,11 @@
       }
       pushedProductHistory = false;
       hideProductViewDom();
+    }
+    function buyNow(sku) { const p = PRODUCTS.find(x => x.sku === sku); if (p) { addItemToCart(p, getCardSize(p), 1); openCart(); } }
+    function buyFromModal() {
+      const p = PRODUCTS.find(x => x.sku === modalSku);
+      if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); openCart(); }
     }
     function addFromModal() { const p = PRODUCTS.find(x => x.sku === modalSku); if (p && p.inStock !== false) { addItemToCart(p, modalSize, modalQty); closeProductModal(true); } else { showToast("This item is out of stock"); } }
     function shareModalProduct() {
