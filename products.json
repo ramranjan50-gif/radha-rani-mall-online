@@ -1,6 +1,8 @@
 {
-  "updatedAt": "2027-01-02T10:14:01.219Z",
-  "removed": [],
+  "updatedAt": "2027-01-02T12:49:54.038Z",
+  "removed": [
+    "RR11003"
+  ],
   "products": [
     {
       "sku": "RR41192",
@@ -215,28 +217,6 @@
       ],
       "image": "./images/RR1001-1.jpg",
       "description": "100% combed cotton formal shirt with structured collar and button placket."
-    },
-    {
-      "sku": "RR11003",
-      "id": "RR11003",
-      "name": "shirt",
-      "category": "Men's",
-      "price": 299,
-      "mrp": 449,
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL"
-      ],
-      "colors": [],
-      "inStock": true,
-      "isNew": false,
-      "images": [
-        "images/RR11003-1.jpg"
-      ],
-      "image": "images/RR11003-1.jpg",
-      "description": "hsafhjgfyf"
     }
   ]
 }
