@@ -1,350 +1,220 @@
-[
-  {
-    "sku": "RR11003",
-    "id": "RR11003",
-    "name": "shirt",
-    "category": "Men's",
-    "price": 299,
-    "mrp": 449,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "inStock": true,
-    "isNew": false,
-    "images": [
-      "images/RR11003-1.jpg",
-      "images/RR11003-2.jpg",
-      "images/RR11003-3.jpg",
-      "images/RR11003-4.jpg",
-      "images/RR11003-5.jpg"
-    ],
-    "image": "images/RR11003-1.jpg",
-    "description": "hsafhjgfyf"
-  },
-  {
-    "sku": "RR11001",
-    "name": "Royal Cotton Formal Shirt",
-    "category": "Men's",
-    "price": 799,
-    "mrp": 1299,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Front",
-      "Detail",
-      "Fit"
-    ],
-    "images": [
-      "./images/RR1001-1.jpg",
-      "./images/RR1001-2.jpg",
-      "./images/RR1001-3.jpg"
-    ],
-    "description": "100% combed cotton formal shirt with structured collar and button placket.",
-    "image": "./images/RR1001-1.jpg",
-    "id": "RR11001",
-    "inStock": true
-  },
-  {
-    "sku": "RR11002",
-    "name": "Festive Silk Blend Kurta",
-    "category": "Men's",
-    "price": 1199,
-    "mrp": 1899,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Front",
-      "Detail",
-      "Fit"
-    ],
-    "images": [
-      "./images/RR1002-1.jpg",
-      "./images/RR1002-2.jpg",
-      "./images/RR1002-3.jpg"
-    ],
-    "description": "Art silk blend festive kurta with subtle zari placket.",
-    "image": "./images/RR1002-1.jpg",
-    "inStock": false,
-    "id": "RR11002"
-  },
-  {
-    "sku": "RR1003",
-    "name": "Slim-Fit Stretch Denim Jeans",
-    "category": "Men's",
-    "price": 1099,
-    "mrp": 1699,
-    "isNew": false,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR1003-1.jpg",
-      "./images/RR1003-2.jpg",
-      "./images/RR1003-3.jpg"
-    ],
-    "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching.",
-    "image": "./images/RR1003-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR1004",
-    "name": "Oversized Cotton T-Shirt",
-    "category": "Men's",
-    "price": 649,
-    "mrp": 1099,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR1004-1.jpg",
-      "./images/RR1004-2.jpg",
-      "./images/RR1004-3.jpg"
-    ],
-    "description": "Heavyweight combed cotton oversized t-shirt in charcoal grey with dropped shoulders and thick ribbed crew neck.",
-    "image": "./images/RR1004-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR1005",
-    "name": "Printed Oversized T-Shirt",
-    "category": "Men's",
-    "price": 749,
-    "mrp": 1299,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR1005-1.jpg",
-      "./images/RR1005-2.jpg",
-      "./images/RR1005-3.jpg"
-    ],
-    "description": "Cream heavyweight cotton oversized t-shirt with 'Urban Drift' nature graphic print and dropped shoulders.",
-    "image": "./images/RR1005-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR1006",
-    "name": "Cargo Trousers",
-    "category": "Men's",
-    "price": 1199,
-    "mrp": 1899,
-    "isNew": true,
-    "sizes": [
-      "28",
-      "30",
-      "32",
-      "34"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR1006-1.jpg",
-      "./images/RR1006-2.jpg",
-      "./images/RR1006-3.jpg"
-    ],
-    "description": "Olive green cotton cargo trousers with button-flap side pockets, jogger cuffs, and durable stitching.",
-    "image": "./images/RR1006-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR2001",
-    "name": "Banarasi Zari Saree",
-    "category": "Ladies'",
-    "price": 1899,
-    "mrp": 3299,
-    "isNew": true,
-    "sizes": [
-      "Free"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR2001-1.jpg",
-      "./images/RR2001-2.jpg",
-      "./images/RR2001-3.jpg"
-    ],
-    "description": "Rich deep maroon Banarasi silk saree with heavy antique gold zari woven border and grand pallu.",
-    "image": "./images/RR2001-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR2002",
-    "name": "Embroidered Anarkali Kurti",
-    "category": "Ladies'",
-    "price": 1299,
-    "mrp": 2199,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR2002-1.jpg",
-      "./images/RR2002-2.jpg",
-      "./images/RR2002-3.jpg"
-    ],
-    "description": "Maroon Anarkali kurti with intricate gold thread embroidery on the yoke, cuffs, and flared hem, paired with matching dupatta.",
-    "image": "./images/RR2002-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR2003",
-    "name": "Festive Salwar Suit Set",
-    "category": "Ladies'",
-    "price": 1599,
-    "mrp": 2699,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR2003-1.jpg",
-      "./images/RR2003-2.jpg",
-      "./images/RR2003-3.jpg"
-    ],
-    "description": "Maroon festive salwar suit set with gold-embroidered kurta, matching straight pants, and bordered dupatta.",
-    "image": "./images/RR2003-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR2004",
-    "name": "3 Pcs Kurti Set",
-    "category": "Ladies'",
-    "price": 1499,
-    "mrp": 2499,
-    "isNew": true,
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR2004-1.jpg",
-      "./images/RR2004-2.jpg",
-      "./images/RR2004-3.jpg"
-    ],
-    "description": "Teal blue 3-piece kurti set with gold thread yoke embroidery, matching straight pants, and bordered dupatta.",
-    "image": "./images/RR2004-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR3001",
-    "name": "Boys Festive Kurta Payjama",
-    "category": "Kids'",
-    "price": 899,
-    "mrp": 1499,
-    "isNew": true,
-    "sizes": [
-      "2-3Y",
-      "4-5Y",
-      "6-7Y",
-      "8-9Y"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR3001-1.jpg",
-      "./images/RR3001-2.jpg",
-      "./images/RR3001-3.jpg"
-    ],
-    "description": "Royal blue festive silk blend kurta with gold zari embroidery and cream payjama set for boys.",
-    "image": "./images/RR3001-1.jpg",
-    "inStock": false
-  },
-  {
-    "sku": "RR3002",
-    "name": "Girls Party Wear Frock",
-    "category": "Kids'",
-    "price": 999,
-    "mrp": 1599,
-    "isNew": true,
-    "sizes": [
-      "2-3Y",
-      "4-5Y",
-      "6-7Y",
-      "8-9Y"
-    ],
-    "views": [
-      "Model",
-      "Front",
-      "Detail"
-    ],
-    "images": [
-      "./images/RR3002-1.jpg",
-      "./images/RR3002-2.jpg",
-      "./images/RR3002-3.jpg"
-    ],
-    "description": "Blush pink princess party wear frock with rose gold sequin embroidery, floral appliques, satin bow, and tiered ruffled tulle skirt.",
-    "image": "./images/RR3002-1.jpg",
-    "inStock": false
-  }
-]
+{
+  "updatedAt": "2027-01-02T07:43:43.670Z",
+  "removed": [],
+  "products": [
+    {
+      "sku": "RR11004",
+      "id": "RR11004",
+      "name": "Formal Shirt",
+      "category": "Men's",
+      "price": 399,
+      "mrp": 449,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR11004-1.jpg"
+      ],
+      "image": "images/RR11004-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41192",
+      "id": "RR41192",
+      "name": "Blazer",
+      "category": "School Uniforms",
+      "price": 1599,
+      "mrp": 1799,
+      "sizes": [
+        "20"
+      ],
+      "colors": [
+        "Maroon"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41192-1.jpg"
+      ],
+      "image": "images/RR41192-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41181",
+      "id": "RR41181",
+      "name": "Sweater",
+      "category": "School Uniforms",
+      "price": 349,
+      "mrp": 399,
+      "sizes": [
+        "30"
+      ],
+      "colors": [
+        "Maroon"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41181-1.jpg"
+      ],
+      "image": "images/RR41181-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41092",
+      "id": "RR41092",
+      "name": "Full Shirt",
+      "category": "School Uniforms",
+      "price": 349,
+      "mrp": 399,
+      "sizes": [
+        "28"
+      ],
+      "colors": [
+        "Black"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41092-1.jpg"
+      ],
+      "image": "images/RR41092-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41102",
+      "id": "RR41102",
+      "name": "Full Shirt",
+      "category": "School Uniforms",
+      "price": 349,
+      "mrp": 399,
+      "sizes": [
+        "28"
+      ],
+      "colors": [
+        "Coffee"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41102-1.jpg"
+      ],
+      "image": "images/RR41102-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41159",
+      "id": "RR41159",
+      "name": "Tunic",
+      "category": "School Uniforms",
+      "price": 399,
+      "mrp": 499,
+      "sizes": [
+        "30"
+      ],
+      "colors": [
+        "Black"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41159-1.jpg"
+      ],
+      "image": "images/RR41159-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR41090",
+      "id": "RR41090",
+      "name": "Tunic",
+      "category": "School Uniforms",
+      "price": 399,
+      "mrp": 499,
+      "sizes": [
+        "30"
+      ],
+      "colors": [
+        "Coffee"
+      ],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "images/RR41090-1.jpg"
+      ],
+      "image": "images/RR41090-1.jpg",
+      "description": ""
+    },
+    {
+      "sku": "RR11003",
+      "id": "RR11003",
+      "name": "Slim-Fit Stretch Denim Jeans",
+      "category": "Men's",
+      "price": 1099,
+      "mrp": 1699,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "./images/RR1003-1.jpg"
+      ],
+      "image": "./images/RR1003-1.jpg",
+      "description": "Slim-fit stretch denim jeans in classic blue wash with durable contrast stitching."
+    },
+    {
+      "sku": "RR11002",
+      "id": "RR11002",
+      "name": "Festive Silk Blend Kurta",
+      "category": "Men's",
+      "price": 1199,
+      "mrp": 1899,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "./images/RR1002-1.jpg"
+      ],
+      "image": "./images/RR1002-1.jpg",
+      "description": "Art silk blend festive kurta with subtle zari placket."
+    },
+    {
+      "sku": "RR11001",
+      "id": "RR11001",
+      "name": "Royal Cotton Formal Shirt",
+      "category": "Men's",
+      "price": 799,
+      "mrp": 1299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colors": [],
+      "inStock": true,
+      "isNew": false,
+      "images": [
+        "./images/RR1001-1.jpg"
+      ],
+      "image": "./images/RR1001-1.jpg",
+      "description": "100% combed cotton formal shirt with structured collar and button placket."
+    }
+  ]
+}
