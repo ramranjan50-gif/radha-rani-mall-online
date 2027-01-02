@@ -558,14 +558,7 @@
   </div>
 
   <script>
-    const SAMPLE_PRODUCTS = [
-      { sku: "RR1001", id: "RR1001", name: "Men's Cotton Casual Shirt", category: "Men's", price: 599, mrp: 899, sizes: ["M", "L", "XL"], colors: ["White", "Sky Blue"], inStock: true, isNew: true, images: [], description: "Premium breathable cotton casual shirt." },
-      { sku: "RR1002", id: "RR1002", name: "Men's Denim Slim Jeans", category: "Men's", price: 999, mrp: 1499, sizes: ["30", "32", "34", "36"], colors: ["Dark Blue", "Black"], inStock: true, isNew: false, images: [], description: "Stretchable comfort denim jeans." },
-      { sku: "RR2001", id: "RR2001", name: "Banarasi Silk Saree", category: "Ladies'", price: 1899, mrp: 2999, sizes: ["Free"], colors: ["Maroon", "Gold"], inStock: true, isNew: true, images: [], description: "Festive zari work Banarasi saree." },
-      { sku: "RR2002", id: "RR2002", name: "Ladies Printed Kurti", category: "Ladies'", price: 549, mrp: 899, sizes: ["S", "M", "L", "XL"], colors: ["Pink", "Green"], inStock: false, isNew: false, images: [], description: "Soft rayon daily wear kurti." },
-      { sku: "RR3001", id: "RR3001", name: "Kids Festive Kurta Set", category: "Kids'", price: 799, mrp: 1199, sizes: ["2-3Y", "4-5Y", "6-7Y"], colors: ["Yellow", "Blue"], inStock: true, isNew: true, images: [], description: "Comfortable festive kurta pajama set." },
-      { sku: "RR4001", id: "RR4001", name: "School Uniform Shirt & Pant", category: "School Uniforms", price: 650, mrp: 850, sizes: ["24", "26", "28", "30", "32"], colors: ["White", "Grey"], inStock: true, isNew: false, images: [], description: "Durable regular fit school uniform set." }
-    ];
+    const SAMPLE_PRODUCTS = [];
 
     const DEFAULT_CFG = {
       d1Base: "https://store.radharanimall.workers.dev",
@@ -606,9 +599,9 @@
         "School Uniforms": ""
       },
       heroSlides: [
-        { tag: "Festive Showroom", title: "Dulari Market, 1st Floor • Family Garments", subtitle: "Banarasi Sarees, Kurtas, Jeans, Kids Wear & School Uniforms (RR4001) at showroom prices.", category: "All", cta: "Explore All" },
+        { tag: "Festive Showroom", title: "Dulari Market, 1st Floor • Family Garments", subtitle: "Banarasi Sarees, Kurtas, Jeans, Kids Wear & School Uniforms at showroom prices.", category: "All", cta: "Explore All" },
         { tag: "Men's & Ethnic", title: "Shirts, Silk Kurtas & Cargo Trousers", subtitle: "Flat discounts up to 45% OFF • Size trial & exchange at Mehandia showroom.", category: "Men's", cta: "Shop Men's" },
-        { tag: "School & Kids", title: "School Uniforms (RR4001) & Kids Festive Sets", subtitle: "Free local delivery on orders ₹2,000+ or free Store Pickup.", category: "School Uniforms", cta: "View Uniforms" }
+        { tag: "School & Kids", title: "School Uniforms & Kids Festive Sets", subtitle: "Free local delivery on orders ₹2,000+ or free Store Pickup.", category: "School Uniforms", cta: "View Uniforms" }
       ]
     };
 
@@ -1451,7 +1444,7 @@
               category: p.category || "Men's",
               price: Number(p.price || 0),
               mrp: Number(p.mrp || p.price || 0),
-              stock: p.inStock === false ? 0 : 10,
+              stock: p.inStock === false ? 0 : (p.qty > 0 ? p.qty : 10),
               sizes: Array.isArray(p.sizes) ? p.sizes : [],
               colors: Array.isArray(p.colors) ? p.colors : [],
               image_url: safeImg,
@@ -1810,6 +1803,9 @@
       try {
         const cached = localStorage.getItem("rrm_preview_products");
         products = cached ? JSON.parse(cached) : [...SAMPLE_PRODUCTS];
+        // Pehle se saved dummy products bhi hatao (bina photo wale)
+        const dummy = new Set(["RR1001|Men's Cotton Casual Shirt", "RR1002|Men's Denim Slim Jeans", "RR2001|Banarasi Silk Saree", "RR2002|Ladies Printed Kurti", "RR3001|Kids Festive Kurta Set", "RR4001|School Uniform Shirt & Pant"]);
+        products = products.filter(p => p.image || !dummy.has(`${p.sku}|${p.name}`));
       } catch { products = [...SAMPLE_PRODUCTS]; }
       try {
         const cachedOrders = localStorage.getItem("rrm_admin_orders");
@@ -1827,5 +1823,218 @@
       autoGenerateId();
     });
   </script>
+<script>
+// ===== Sync, delete aur POS backup fix =====
+const norm = v => String(v ?? "").trim().toUpperCase();
+const keyOf = p => norm(p.sku || p.id);
+const readList = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+const saveList = (k, v) => localStorage.setItem(k, JSON.stringify([...new Set(v)]));
+function markRemoved(list) {
+  saveList("rrm_removed", [...readList("rrm_removed"), ...list.map(keyOf)]);
+  const imgs = list.flatMap(p => [...(p.images || []), p.image]).filter(x => typeof x === "string" && x.startsWith("images/"));
+  saveList("rrm_dead_images", [...readList("rrm_dead_images"), ...imgs]);
+}
+
+confirmDelete = function () {
+  if (pendingDeleteIdx >= 0) {
+    const gone = products.splice(pendingDeleteIdx, 1);
+    markRemoved(gone);
+    resetForm(); renderTable();
+    setStatus(`🗑️ "${gone[0].name}" delete ho gaya. Online se hatane ke liye Sync dabayein.`, true);
+  }
+  closeDeleteModal();
+};
+
+const ghUrl = (cfg, path) => `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+const ghHead = cfg => ({ "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" });
+async function readRepoJson(cfg, path) {
+  try {
+    const r = await fetch(`${ghUrl(cfg, path)}?ref=${cfg.branch}&t=${Date.now()}`, { headers: cfg.token ? { ...ghHead(cfg), Accept: "application/vnd.github.raw+json" } : {} });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.content && j.encoding === "base64" ? JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))))) : j;
+  } catch { return null; }
+}
+
+const oldFetch = fetchFromD1;
+fetchFromD1 = async function () {
+  if (!document.getElementById("unsavedBadge").classList.contains("hidden") && !confirm("Bina sync kiye changes mit jayenge. Phir bhi fetch karein?")) return;
+  await oldFetch();
+  const cfg = getConfig();
+  const meta = await readRepoJson(cfg, cfg.path);
+  const removed = new Set([...(meta?.removed || []), ...readList("rrm_removed")]);
+  const extra = new Map((meta?.products || []).map(p => [keyOf(p), p]));
+  products = products.filter(p => !removed.has(keyOf(p))).map(p => {
+    const e = extra.get(keyOf(p));
+    return e ? { ...p, isNew: e.isNew, hidden: e.hidden, qty: e.qty, colors: e.colors, images: e.images, image: e.image } : p;
+  });
+  const sc = await readRepoJson(cfg, "store-config.json");
+  if (sc) { storeConfig = { ...storeConfig, ...sc }; localStorage.setItem("rrm_store_config", JSON.stringify(storeConfig)); syncCategoryDropdowns(); }
+  renderTable(); updateTabCounts(); autoGenerateId();
+};
+
+syncToD1 = async function () {
+  const cfg = getConfig(), base = cfg.d1Base || "https://store.radharanimall.workers.dev";
+  if (!cfg.d1Token || !cfg.token) { showToast("D1 Token aur GitHub Token dono dalein", "info"); openSettings(); return; }
+  const auth = { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.d1Token}` };
+  const failed = [];
+  try {
+    let n = 0;
+    for (const p of products) {
+      const sku = keyOf(p);
+      setStatus(`⏳ Sync ${++n}/${products.length}: ${sku}`);
+      try {
+        p.images = p.images?.length ? p.images : (p.image ? [p.image] : []);
+        for (let i = 0; i < p.images.length; i++) {
+          if (p.images[i].startsWith("data:image/")) {
+            // naya naam har baar, taaki purani photo cache se na dikhe
+            const path = `images/${sku}-${Date.now()}-${i + 1}.jpg`;
+            await uploadBase64ImageToGitHub(cfg, path, p.images[i]);
+            p.images[i] = path;
+          }
+        }
+        p.image = p.images[0] || "";
+        const res = await fetch(`${base}/api/products`, { method: "POST", headers: auth, body: JSON.stringify({
+          id: sku, name: p.name || "", category: p.category || "Men's", price: Number(p.price || 0), mrp: Number(p.mrp || p.price || 0),
+          stock: p.inStock === false ? 0 : 10, sizes: p.sizes || [], colors: p.colors || [], image_url: p.image, description: p.description || "" }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch (e) { failed.push(`${sku} (${e.message})`); }
+    }
+    const live = new Set(products.map(keyOf));
+    const old = await readRepoJson(cfg, cfg.path);
+    const removed = [...new Set([...(old?.removed || []), ...readList("rrm_removed")])].filter(k => !live.has(k));
+    for (const k of readList("rrm_removed").filter(k => !live.has(k))) {
+      try { await fetch(`${base}/api/products/${encodeURIComponent(k)}`, { method: "DELETE", headers: auth }); } catch {}
+    }
+    await putGitHubJson(cfg, cfg.path, { updatedAt: new Date().toISOString(), removed, products }, "Sync products");
+    const used = new Set(products.flatMap(p => p.images || []));
+    const left = [];
+    for (const path of readList("rrm_dead_images").filter(x => !used.has(x))) {
+      try {
+        const r = await fetch(`${ghUrl(cfg, path)}?ref=${cfg.branch}`, { headers: ghHead(cfg) });
+        if (r.status === 404) continue;
+        const { sha } = await r.json();
+        const d = await fetch(ghUrl(cfg, path), { method: "DELETE", headers: ghHead(cfg), body: JSON.stringify({ message: `Delete ${path}`, sha, branch: cfg.branch }) });
+        if (!d.ok) left.push(path);
+      } catch { left.push(path); }
+    }
+    saveList("rrm_dead_images", left);
+    saveList("rrm_removed", []);
+    renderTable();
+    setStatus(failed.length ? `⚠️ ${failed.length} fail: ${failed.join(", ")}` : "🎉 Sync ho gaya. Online store 1-2 minute mein update hoga.", failed.length > 0, !failed.length);
+  } catch (e) { setStatus("❌ Sync fail: " + e.message, true); }
+};
+
+handlePosBackupUpload = async function (ev) {
+  const file = ev.target.files?.[0];
+  ev.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const d = data.data || data;
+    const rows = Array.isArray(d) ? d : (d.products || d.items || d.inventory || d.stock || []);
+    const qty = new Map(), known = new Set();
+    for (const row of rows) {
+      const qk = Object.keys(row).find(k => /^(stock|qty|quantity|current_?stock|closing_?stock|closing|balance)$/i.test(k));
+      const q = qk ? Number(row[qk]) : NaN;
+      for (const c of new Set([row.sku, row.code, row.productCode, row.barcode, row.articleCode, row.article, row.id].map(norm).filter(Boolean))) {
+        // same code ki kai size/rows ho to jodo; qty na mile to product rakho
+        if (!Number.isNaN(q)) known.add(c);
+        qty.set(c, (qty.get(c) || 0) + (Number.isNaN(q) ? 1 : Math.max(q, 0)));
+      }
+    }
+    const matched = products.filter(p => qty.has(keyOf(p))).length;
+    if (!matched) return alert("Ek bhi product code match nahi hua. Galat file ho sakti hai, isliye kuch delete nahi kiya.");
+    const gone = products.filter(p => !(qty.get(keyOf(p)) > 0));
+    const names = gone.slice(0, 15).map(p => `${keyOf(p)} ${p.name}`).join("\n");
+    if (gone.length && !confirm(`${gone.length} / ${products.length} products (POS mein nahi ya stock 0) photo samet delete honge:\n${names}${gone.length > 15 ? "\n..." : ""}\n\nPehle backup download hoga. Delete karein?`)) return;
+    if (gone.length) { downloadJsonBackup(); markRemoved(gone); }
+    products = products.filter(p => qty.get(keyOf(p)) > 0);
+    products.forEach(p => { p.inStock = true; if (known.has(keyOf(p))) p.qty = qty.get(keyOf(p)); });
+    resetForm(); renderTable();
+    setStatus(`🔄 POS: ${products.length} rahe, ${gone.length} delete. Ab Sync dabayein.`, true);
+  } catch (e) { showToast("POS Backup read error: " + e.message, "error"); }
+};
+
+window.addEventListener("beforeunload", e => { if (!document.getElementById("unsavedBadge").classList.contains("hidden")) e.preventDefault(); });
+</script>
+<button onclick="openTools()" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;background:#5C0F1B;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700">🛠 Tools</button>
+<div id="tools" style="display:none;position:fixed;inset:0;z-index:70;background:#fff;color:#0f172a;overflow:auto;padding:14px">
+<style>#tools input,#tools select,#tools button{border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin:3px;font-size:14px}#tools .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding:6px 0}</style>
+<button onclick="$t('tools').style.display='none'">✕ Band karein</button> <button onclick="alertOn()" id="alBtn">🔔 Order alert chalu karein</button><br>
+<input id="tq" placeholder="Naam ya code" oninput="drawTools()"><select id="tc" onchange="drawTools()"></select>
+<select id="ts" onchange="drawTools()"><option value="">Saara stock</option><option value="low">Low stock (3 ya kam)</option><option value="out">Out of stock</option></select><br>
+<input id="tv" type="number" placeholder="+10 ya -10" style="width:120px"><select id="tm"><option value="pct">%</option><option value="rs">₹</option></select><button onclick="bulk()">Dikh rahe selected ka price badlein</button><button onclick="undoBulk()">Undo</button>
+<div id="tl"></div></div>
+<div id="orderPop" onclick="this.style.display='none';switchTab('orders')" style="display:none;position:fixed;top:12px;left:12px;right:12px;z-index:80;background:#047857;color:#fff;padding:16px;border-radius:12px;font-weight:700"></div>
+<script>
+const $t = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const unsel = new Set(); let undo = null;
+function openTools() {
+  $t("tc").innerHTML = ["All", ...new Set(products.map(p => p.category))].map(c => `<option>${esc(c)}</option>`).join("");
+  $t("tools").style.display = "block"; drawTools();
+}
+function shown() {
+  const q = $t("tq").value.toLowerCase(), c = $t("tc").value, s = $t("ts").value;
+  return products.filter(p => `${p.name} ${keyOf(p)}`.toLowerCase().includes(q) && (c === "All" || p.category === c)
+    && (!s || (s === "out" ? p.inStock === false : p.inStock !== false && p.qty != null && p.qty <= 3)));
+}
+function drawTools() {
+  $t("tl").innerHTML = `<p>${shown().length} products</p>` + shown().map(p => { const i = products.indexOf(p); return `<div class="r">
+  <input type="checkbox" ${unsel.has(keyOf(p)) ? "" : "checked"} onchange="this.checked?unsel.delete('${esc(keyOf(p))}'):unsel.add('${esc(keyOf(p))}')">
+  <b style="flex:1;min-width:150px">${esc(keyOf(p))} ${esc(p.name)}</b> ₹${p.price}
+  <label>Qty <input type="number" min="0" style="width:70px" value="${p.qty ?? ""}" onchange="setQty(${i},this.value)"></label>
+  <button onclick="toggleHide(${i})">${p.hidden ? "Dikhayein" : "Chhupayein"}</button></div>`; }).join("");
+}
+const dirty = msg => { renderTable(); setStatus(msg + " Sync dabayein.", true); drawTools(); };
+function setQty(i, v) { const p = products[i]; p.qty = v === "" ? null : Math.max(0, Number(v)); if (v !== "") p.inStock = p.qty > 0; dirty("Stock badla."); }
+function toggleHide(i) { products[i].hidden = !products[i].hidden; dirty("Visibility badli."); }
+function bulk() {
+  const v = Number($t("tv").value), list = shown().filter(p => !unsel.has(keyOf(p)));
+  if (!v || !list.length) return;
+  const next = p => Math.round($t("tm").value === "pct" ? p.price * (1 + v / 100) : Number(p.price) + v);
+  if (list.some(p => next(p) <= 0)) return alert("Price 0 se kam ho raha hai.");
+  if (!confirm(`${list.length} products:\n` + list.slice(0, 8).map(p => `${p.name}: ₹${p.price} → ₹${next(p)}`).join("\n"))) return;
+  undo = list.map(p => [p, p.price, p.mrp]);
+  list.forEach(p => { p.price = next(p); p.mrp = Math.max(Number(p.mrp) || 0, p.price); });
+  dirty("Price badle.");
+}
+function undoBulk() { if (!undo) return; undo.forEach(([p, price, mrp]) => Object.assign(p, { price, mrp })); undo = null; dirty("Undo ho gaya."); }
+
+let seen = null, timer, audio;
+function beep() { [0, .3, .6].forEach(t => { const o = audio.createOscillator(); o.connect(audio.destination); o.frequency.value = 880; o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .18); }); }
+async function checkOrders() {
+  const cfg = getConfig();
+  try {
+    const r = await fetch(`${cfg.d1Base || "https://store.radharanimall.workers.dev"}/api/orders?t=${Date.now()}`, { headers: { Authorization: `Bearer ${cfg.d1Token}` } });
+    if (!r.ok) throw 0;
+    const list = await r.json(), fresh = seen ? list.filter(o => !seen.has(o.id)) : [];
+    seen = new Set(list.map(o => o.id));
+    $t("alBtn").textContent = "🔔 Alert chalu hai";
+    if (fresh.length) {
+      const text = `🛍 ${fresh.length} naya order: ${fresh[0].customer_name || ""} ₹${fresh[0].subtotal || ""}. Dekhne ke liye Fetch karein.`;
+      $t("orderPop").textContent = text; $t("orderPop").style.display = "block"; beep();
+      if (window.Notification?.permission === "granted") new Notification(text);
+    }
+  } catch { $t("alBtn").textContent = "⚠️ Order check fail"; }
+}
+function alertOn() {
+  if (!getConfig().d1Token) return openSettings();
+  audio = audio || new AudioContext(); beep();
+  window.Notification?.requestPermission?.();
+  clearInterval(timer); checkOrders(); timer = setInterval(checkOrders, 30000);
+}
+
+// Photo upload se pehle chhoti karo
+const rawUpload = uploadBase64ImageToGitHub;
+uploadBase64ImageToGitHub = async function (cfg, path, url) {
+  const img = new Image(); img.src = url; await img.decode();
+  const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  return rawUpload(cfg, path, c.toDataURL("image/jpeg", .82));
+};
+</script>
 </body>
 </html>
