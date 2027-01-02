@@ -552,7 +552,8 @@
     function applyMeta(list, meta) {
       const removed = new Set(meta?.removed || []);
       const extra = new Map((meta?.products || []).map(p => [String(p.sku || p.id), p]));
-      return list.filter(p => !removed.has(p.sku) && !extra.get(p.sku)?.hidden).map(p => {
+      // Sync ho chuka ho to sirf product manager ki list dikhao
+      return list.filter(p => (!meta?.updatedAt || extra.has(p.sku)) && !removed.has(p.sku) && !extra.get(p.sku)?.hidden).map(p => {
         const e = extra.get(p.sku);
         if (!e) return p;
         return { ...p, isNew: Boolean(e.isNew), colors: e.colors || [], images: e.images || [], image: e.image || p.image };
