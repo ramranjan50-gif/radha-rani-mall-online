@@ -1864,7 +1864,7 @@ fetchFromD1 = async function () {
   const meta = await readRepoJson(cfg, cfg.path);
   const removed = new Set([...(meta?.removed || []), ...readList("rrm_removed")]);
   const extra = new Map((meta?.products || []).map(p => [keyOf(p), p]));
-  products = products.filter(p => !removed.has(keyOf(p))).map(p => {
+  products = products.filter(p => (!meta?.updatedAt || extra.has(keyOf(p))) && !removed.has(keyOf(p))).map(p => {
     const e = extra.get(keyOf(p));
     return e ? { ...p, isNew: e.isNew, hidden: e.hidden, qty: e.qty, colors: e.colors, images: e.images, image: e.image } : p;
   });
@@ -1877,6 +1877,7 @@ syncToD1 = async function () {
   const cfg = getConfig(), base = cfg.d1Base || "https://store.radharanimall.workers.dev";
   if (!cfg.d1Token || !cfg.token) { showToast("D1 Token aur GitHub Token dono dalein", "info"); openSettings(); return; }
   const auth = { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.d1Token}` };
+  if (!products.length && !confirm("List khali hai. Sync karne par online store bhi khali ho jayega. Aage badhein?")) return;
   const failed = [];
   try {
     let n = 0;
